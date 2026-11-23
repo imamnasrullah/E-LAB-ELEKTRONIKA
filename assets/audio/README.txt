@@ -1,0 +1,1 @@
+Folder ini disediakan untuk rekaman narasi opsional. Narasi bawaan memakai Web Speech API.

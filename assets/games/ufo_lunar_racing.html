@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UFO Lunar Racing 3D</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #030308;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        /* HUD UI Elements */
+        .hud-panel {
+            background: rgba(13, 17, 23, 0.75);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.15);
+        }
+        .neon-text-cyan {
+            text-shadow: 0 0 8px rgba(0, 240, 255, 0.8);
+        }
+        .neon-text-magenta {
+            text-shadow: 0 0 8px rgba(255, 0, 127, 0.8);
+        }
+        .touch-btn {
+            background: rgba(0, 240, 255, 0.15);
+            border: 2px solid rgba(0, 240, 255, 0.5);
+            backdrop-filter: blur(4px);
+            touch-action: manipulation;
+        }
+        .touch-btn:active {
+            background: rgba(0, 240, 255, 0.4);
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body class="text-white">
+
+    <!-- Canvas Container -->
+    <div id="canvas-container"></div>
+
+    <!-- Start Overlay / Main Menu -->
+    <div id="start-overlay" class="absolute inset-0 z-50 flex flex-col items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div class="max-w-md w-full hud-panel rounded-2xl p-6 text-center border-cyan-500/50">
+            <div class="relative mb-4">
+                <i class="fa-solid font-bold text-6xl text-cyan-400 fa-shuttle-space animate-bounce"></i>
+                <h1 class="text-4xl font-extrabold italic tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-500 mt-2">
+                    LUNAR UFO RACER
+                </h1>
+                <p class="text-cyan-200/80 text-sm mt-1">Beach Buggy Style Moon Championship</p>
+            </div>
+            
+            <div class="text-left bg-slate-900/60 p-4 rounded-xl mb-6 border border-slate-700 text-xs space-y-2">
+                <p><span class="font-bold text-cyan-400">🎮 Kontrol Desktop:</span> Panah / WASD (Kemudi & Gas), Spasi (Gunakan Item)</p>
+                <p><span class="font-bold text-cyan-400">📱 Kontrol Layar Touch:</span> Gunakan Tombol D-Pad di Layar</p>
+                <p><span class="font-bold text-cyan-400">⚡ Fitur Soal Kuis:</span> Hanya muncul saat lewati <span class="text-yellow-400 font-bold">Gate Kuis</span> atau Lap Baru. Jawab benar untuk Super Nitro!</p>
+            </div>
+
+            <button id="start-btn" class="w-full py-4 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 font-bold text-xl rounded-xl shadow-lg shadow-cyan-500/40 transition duration-200 transform active:scale-95 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-play"></i> MULAI BALAPAN
+            </button>
+        </div>
+    </div>
+
+    <!-- HUD Overlay -->
+    <div id="hud" class="absolute inset-0 z-10 pointer-events-none hidden flex flex-col justify-between p-4 md:p-6">
+        <!-- Top HUD -->
+        <div class="flex justify-between items-start">
+            <!-- Posisi & Lap -->
+            <div class="hud-panel rounded-xl p-3 flex gap-4 items-center">
+                <div class="text-center">
+                    <div class="text-[10px] text-cyan-300 font-bold uppercase tracking-wider">POSISI</div>
+                    <div id="hud-pos" class="text-3xl font-black text-cyan-400 neon-text-cyan">1<span class="text-lg font-normal">/4</span></div>
+                </div>
+                <div class="w-px h-8 bg-cyan-500/30"></div>
+                <div class="text-center">
+                    <div class="text-[10px] text-purple-300 font-bold uppercase tracking-wider">LAP</div>
+                    <div id="hud-lap" class="text-3xl font-black text-purple-400 neon-text-magenta">1<span class="text-lg font-normal">/3</span></div>
+                </div>
+            </div>
+
+            <!-- Timer & Item Powerup Active -->
+            <div class="flex flex-col items-center gap-2">
+                <div class="hud-panel rounded-xl px-4 py-2 text-center">
+                    <div class="text-[10px] text-gray-400 font-bold tracking-wider">WAKTU</div>
+                    <div id="hud-timer" class="text-2xl font-mono font-bold text-white">00:00.00</div>
+                </div>
+                <!-- Box Active Item -->
+                <div id="item-box" class="hud-panel w-14 h-14 rounded-xl flex items-center justify-center border-2 border-yellow-500/50 bg-slate-900/80 transition-all duration-300 transform scale-90 opacity-80">
+                    <i id="item-icon" class="fa-solid fa-question text-yellow-400 text-2xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification Banner (Center Screen) -->
+        <div class="self-center text-center">
+            <div id="hud-msg" class="hidden hud-panel px-6 py-2 rounded-full border-yellow-400/80 bg-yellow-500/20 text-yellow-300 font-bold text-lg animate-pulse">
+                SUPER NITRO READY!
+            </div>
+        </div>
+
+        <!-- Bottom HUD -->
+        <div class="flex justify-between items-end">
+            <!-- Speedometer -->
+            <div class="hud-panel rounded-xl p-3 flex items-center gap-3">
+                <i class="fa-solid fa-gauge-high text-cyan-400 text-2xl"></i>
+                <div>
+                    <div id="hud-speed" class="text-3xl font-black text-white font-mono leading-none">0</div>
+                    <div class="text-[9px] text-cyan-300 font-bold tracking-widest">KM/H</div>
+                </div>
+            </div>
+
+            <!-- Touch Controls (Mobile Only) -->
+            <div class="pointer-events-auto md:hidden grid grid-cols-3 gap-2 w-48 h-32">
+                <div></div>
+                <button id="btn-up" class="touch-btn rounded-xl flex items-center justify-center text-2xl text-cyan-300"><i class="fa-solid fa-chevron-up"></i></button>
+                <div></div>
+                <button id="btn-left" class="touch-btn rounded-xl flex items-center justify-center text-2xl text-cyan-300"><i class="fa-solid fa-chevron-left"></i></button>
+                <button id="btn-down" class="touch-btn rounded-xl flex items-center justify-center text-2xl text-cyan-300"><i class="fa-solid fa-chevron-down"></i></button>
+                <button id="btn-right" class="touch-btn rounded-xl flex items-center justify-center text-2xl text-cyan-300"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+
+            <!-- Action Button Mobile -->
+            <div class="pointer-events-auto md:hidden">
+                <button id="btn-use-item" class="w-16 h-16 rounded-full touch-btn bg-yellow-500/20 border-yellow-400/60 flex items-center justify-center text-2xl text-yellow-300 shadow-lg active:scale-95">
+                    <i class="fa-solid fa-bolt"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quiz Modal Interaktif (Jarang Muncul) -->
+    <div id="quiz-modal" class="absolute inset-0 z-40 hidden flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="hud-panel max-w-lg w-full rounded-2xl p-6 border-yellow-400/50 shadow-2xl shadow-yellow-500/20">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-yellow-500/20 border border-yellow-400 flex items-center justify-center text-yellow-400 text-xl font-bold">
+                    ⚡
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-yellow-400">LUNAR GATE QUIZ BONUS</h3>
+                    <p class="text-xs text-gray-300">Jawab benar untuk mendapatkan Super Boost Nitro!</p>
+                </div>
+            </div>
+
+            <div id="quiz-question" class="text-lg font-semibold text-white mb-6 bg-slate-900/80 p-4 rounded-xl border border-slate-700">
+                Berapa percepatan gravitasi di Bulan dibanding Bumi?
+            </div>
+
+            <div id="quiz-options" class="grid grid-cols-1 gap-3">
+                <!-- Dynamic options generated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Finish Modal -->
+    <div id="finish-modal" class="absolute inset-0 z-50 hidden flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
+        <div class="hud-panel max-w-md w-full rounded-2xl p-6 text-center border-cyan-400/50">
+            <h2 id="finish-title" class="text-4xl font-extrabold text-cyan-400 mb-2">BALAPAN SELESAI!</h2>
+            <p id="finish-subtitle" class="text-gray-300 mb-6">Kamu Finis di Posisi <span id="final-pos" class="font-bold text-yellow-400 text-2xl">1</span></p>
+
+            <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-700 mb-6 text-left space-y-2">
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-400">Total Waktu:</span>
+                    <span id="final-time" class="font-mono font-bold text-cyan-300">02:15.40</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-400">Kuis Terjawab:</span>
+                    <span id="final-quiz" class="font-mono font-bold text-green-400">2 Correct</span>
+                </div>
+            </div>
+
+            <button id="restart-btn" class="w-full py-4 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 font-bold text-xl rounded-xl shadow-lg transition duration-200">
+                <i class="fa-solid fa-rotate-right mr-2"></i> MAIN LAGI
+            </button>
+        </div>
+    </div>
+
+    <!-- Application Script -->
+    <script>
+        /**
+         * Web Audio Synthesizer for Authentic UFO Sounds & SFX
+         */
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.ufoOsc = null;
+                this.ufoLfo = null;
+                this.ufoGain = null;
+                this.engineStarted = false;
+            }
+
+            init() {
+                if (this.engineStarted) return;
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                this.ctx = new AudioContext();
+
+                // Main UFO Engine Synth (Sci-Fi wobble hum)
+                this.ufoOsc = this.ctx.createOscillator();
+                this.ufoLfo = this.ctx.createOscillator();
+                const lfoGain = this.ctx.createGain();
+                this.ufoGain = this.ctx.createGain();
+
+                this.ufoOsc.type = 'sine';
+                this.ufoOsc.frequency.setValueAtTime(140, this.ctx.currentTime); // Base hum pitch
+
+                // LFO Wobble Effect
+                this.ufoLfo.type = 'sine';
+                this.ufoLfo.frequency.setValueAtTime(8, this.ctx.currentTime); // 8Hz Wobble rate
+                lfoGain.gain.setValueAtTime(25, this.ctx.currentTime); // Pitch modulation depth
+
+                this.ufoLfo.connect(lfoGain);
+                lfoGain.connect(this.ufoOsc.frequency);
+
+                this.ufoGain.gain.setValueAtTime(0.05, this.ctx.currentTime);
+
+                this.ufoOsc.connect(this.ufoGain);
+                this.ufoGain.connect(this.ctx.destination);
+
+                this.ufoOsc.start();
+                this.ufoLfo.start();
+                this.engineStarted = true;
+            }
+
+            updateEngineSound(speedRatio) {
+                if (!this.engineStarted || !this.ctx) return;
+                const targetFreq = 140 + (speedRatio * 220); // Frequency increases with speed
+                const targetLfo = 8 + (speedRatio * 16);    // Faster pitch wobble at higher speed
+                
+                this.ufoOsc.frequency.setTargetAtTime(targetFreq, this.ctx.currentTime, 0.1);
+                this.ufoLfo.frequency.setTargetAtTime(targetLfo, this.ctx.currentTime, 0.1);
+            }
+
+            playBoostSound() {
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(300, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, this.ctx.currentTime + 0.6);
+
+                gain.gain.setValueAtTime(0.3, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.6);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.6);
+            }
+
+            playItemPickSound() {
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, this.ctx.currentTime); // C5
+                osc.frequency.setValueAtTime(659.25, this.ctx.currentTime + 0.08); // E5
+                osc.frequency.setValueAtTime(783.99, this.ctx.currentTime + 0.16); // G5
+
+                gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.3);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.3);
+            }
+
+            playCollisionSound() {
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(120, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(30, this.ctx.currentTime + 0.2);
+
+                gain.gain.setValueAtTime(0.4, this.ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.2);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.2);
+            }
+        }
+
+        const audio = new SoundEngine();
+
+        /**
+         * Game Database Soal Kuis (E-LAB ELEKTRONIKA: Sensor, Aktuator, & Transduser)
+         */
+        const QUIZ_QUESTIONS = [
+            {
+                q: "Komponen elektronika yang berfungsi mendeteksi perubahan besaran fisik/lingkungan menjadi sinyal listrik adalah...",
+                a: ["Sensor", "Aktuator", "Baterai", "Inverter"],
+                correct: 0
+            },
+            {
+                q: "Manakah di bawah ini yang merupakan contoh dari komponen Aktuator?",
+                a: ["Motor Servo & Motor DC", "LDR & Photodiode", "Thermistor NTC", "Sensor Ultrasonik"],
+                correct: 0
+            },
+            {
+                q: "Apa fungsi utama dari Transduser dalam sistem elektronika?",
+                a: ["Mengubah satu bentuk energi ke bentuk energi lain", "Menyimpan muatan listrik secara permanen", "Memutus arus listrik saat korsleting", "Menghasilkan gelombang radio FM"],
+                correct: 0
+            },
+            {
+                q: "Sensor LDR (Light Dependent Resistor) merespons perubahan besaran fisik berupa...",
+                a: ["Intensitas Cahaya", "Suhu / Temperatur", "Tekanan Udara", "Kelembaban Tanah"],
+                correct: 0
+            },
+            {
+                q: "Komponen yang mengubah energi listrik menjadi energi gerak mekanis (rotasi) adalah...",
+                a: ["Motor DC / Motor Servo", "Sensor Potensiometer", "Thermistor PTC", "Piezoelectric Bufer"],
+                correct: 0
+            },
+            {
+                q: "Sensor Ultrasonik (seperti HC-SR04) menggunakan gelombang suara untuk mengukur...",
+                a: ["Jarak / Posisi Objek", "Kadar Oksigen", "Suhu Udara", "Kekuatan Magnet"],
+                correct: 0
+            },
+            {
+                q: "Kipas angin otomatis yang berputar saat suhu ruangan panas memanfaatkan kombinasi komponen...",
+                a: ["Sensor Suhu dan Aktuator Kipas Motor", "Sensor Cahaya dan Transduser Suara", "Sensor Jarak dan Dioda Emiter", "Aktuator Solenoid dan Sensor Cahaya"],
+                correct: 0
+            },
+            {
+                q: "Manakah pernyataan yang BENAR mengenai perbedaan Sensor dan Aktuator?",
+                a: ["Sensor sebagai masukan (input sinyal), Aktuator sebagai keluaran (output fisik)", "Sensor mengubah gerak jadi listrik, Aktuator mengubah suara jadi cahaya", "Sensor hanya menggunakan AC, Aktuator hanya menggunakan DC", "Keduanya memiliki fungsi yang persis sama"],
+                correct: 0
+            }
+        ];
+
+        /**
+         * 3D Game Engine Initialization (Three.js)
+         */
+        let scene, camera, renderer;
+        let playerUFO, playerBeam;
+        let aiUFOs = [];
+        let trackPoints = [];
+        let quizGates = [];
+        let powerupBoxes = [];
+        let starsParticle;
+
+        // Gameplay State Variables
+        let isGameStarted = false;
+        let isPaused = false;
+        let isFinished = false;
+        let raceTime = 0;
+        let currentLap = 1;
+        const TOTAL_LAPS = 3;
+        let activePowerup = null; // 'BOOST', 'SHIELD'
+        let hasShield = false;
+        let correctAnswersCount = 0;
+
+        // Player Motion Physics
+        let speed = 0;
+        const maxSpeed = 1.1;
+        const acceleration = 0.015;
+        const friction = 0.985;
+        let turnAngle = 0;
+        let currentTrackProgress = 0; // Waypoint index tracking
+
+        // Controls Map
+        const keys = { up: false, down: false, left: false, right: false, space: false };
+
+        // Initialize 3D World
+        function initScene() {
+            const container = document.getElementById('canvas-container');
+
+            // Scene
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x03030b, 0.003);
+
+            // Camera
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1500);
+
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            // Lighting Setup
+            const ambientLight = new THREE.AmbientLight(0x404560, 1.2);
+            scene.add(ambientLight);
+
+            // Directional Light from Earth/Sun
+            const dirLight = new THREE.DirectionalLight(0xddeeff, 2.0);
+            dirLight.position.set(200, 400, 150);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 2048;
+            dirLight.shadow.mapSize.height = 2048;
+            dirLight.shadow.camera.near = 10;
+            dirLight.shadow.camera.far = 800;
+            const d = 200;
+            dirLight.shadow.camera.left = -d;
+            dirLight.shadow.camera.right = d;
+            dirLight.shadow.camera.top = d;
+            dirLight.shadow.camera.bottom = -d;
+            scene.add(dirLight);
+
+            // Build Lunar Environment
+            createSkyAndSpace();
+            createLunarTerrain();
+            generateRacingTrack();
+            createPlayerUFO();
+            createAIUFOs();
+            createDecorations();
+
+            // Window Resize Listener
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        /**
+         * Outer Space & Moon Environment Components
+         */
+        function createSkyAndSpace() {
+            // Starfield background
+            const starsGeo = new THREE.BufferGeometry();
+            const count = 3000;
+            const posArray = new Float32Array(count * 3);
+
+            for (let i = 0; i < count * 3; i += 3) {
+                posArray[i] = (Math.random() - 0.5) * 2000;
+                posArray[i + 1] = Math.random() * 800 + 50;
+                posArray[i + 2] = (Math.random() - 0.5) * 2000;
+            }
+            starsGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            const starsMat = new THREE.PointsMaterial({ size: 1.5, color: 0xffffff, transparent: true, opacity: 0.8 });
+            starsParticle = new THREE.Points(starsGeo, starsMat);
+            scene.add(starsParticle);
+
+            // Earth in the Sky
+            const earthGeo = new THREE.SphereGeometry(40, 32, 32);
+            const earthMat = new THREE.MeshPhongMaterial({
+                color: 0x1d70b8,
+                emissive: 0x052038,
+                shininess: 25,
+                flatShading: true
+            });
+            const earth = new THREE.Mesh(earthGeo, earthMat);
+            earth.position.set(-400, 250, -600);
+            scene.add(earth);
+
+            // Earth Atmosphere Glow Ring
+            const glowGeo = new THREE.SphereGeometry(42, 32, 32);
+            const glowMat = new THREE.MeshBasicMaterial({
+                color: 0x00f0ff,
+                transparent: true,
+                opacity: 0.15,
+                side: THREE.BackSide
+            });
+            const glow = new THREE.Mesh(glowGeo, glowMat);
+            earth.add(glow);
+        }
+
+        function createLunarTerrain() {
+            // Regolith Ground Plane
+            const groundGeo = new THREE.PlaneGeometry(1200, 1200, 64, 64);
+            
+            // Add procedural craters height displacement
+            const pos = groundGeo.attributes.position;
+            for (let i = 0; i < pos.count; i++) {
+                const x = pos.getX(i);
+                const y = pos.getY(i);
+                // Roughness noise simulation
+                let zNoise = Math.sin(x * 0.02) * Math.cos(y * 0.02) * 3.0;
+                pos.setZ(i, zNoise);
+            }
+            groundGeo.computeVertexNormals();
+
+            const groundMat = new THREE.MeshStandardMaterial({
+                color: 0x4a4d52,
+                roughness: 0.9,
+                metalness: 0.1
+            });
+            const ground = new THREE.Mesh(groundGeo, groundMat);
+            ground.rotation.x = -Math.PI / 2;
+            ground.position.y = -1;
+            ground.receiveShadow = true;
+            scene.add(ground);
+        }
+
+        /**
+         * Track Generation with Circuit Path & Quiz Gates
+         */
+        function generateRacingTrack() {
+            // Closed loop track waypoints (Oval Circuit with Curves)
+            const curvePoints = [
+                new THREE.Vector3(0, 0, 0),
+                new THREE.Vector3(120, 0, -80),
+                new THREE.Vector3(250, 0, -50),
+                new THREE.Vector3(300, 0, 100),
+                new THREE.Vector3(200, 0, 260),
+                new THREE.Vector3(0, 0, 320),
+                new THREE.Vector3(-200, 0, 250),
+                new THREE.Vector3(-280, 0, 100),
+                new THREE.Vector3(-200, 0, -80)
+            ];
+
+            const curve = new THREE.CatmullRomCurve3(curvePoints);
+            curve.closed = true;
+            trackPoints = curve.getPoints(200); // 200 Sampling points for track curve
+
+            // Render Track Mesh Surface
+            const trackGeo = new THREE.BufferGeometry();
+            const vertices = [];
+            const trackWidth = 24;
+
+            for (let i = 0; i < trackPoints.length; i++) {
+                const p1 = trackPoints[i];
+                const p2 = trackPoints[(i + 1) % trackPoints.length];
+                const dir = new THREE.Vector3().subVectors(p2, p1).normalize();
+                const normal = new THREE.Vector3(-dir.z, 0, dir.x).normalize();
+
+                const left = p1.clone().add(normal.clone().multiplyScalar(trackWidth / 2));
+                const right = p1.clone().sub(normal.clone().multiplyScalar(trackWidth / 2));
+
+                vertices.push(left.x, 0.1, left.z);
+                vertices.push(right.x, 0.1, right.z);
+            }
+
+            // Create index buffer for track ribbon
+            const indices = [];
+            for (let i = 0; i < trackPoints.length; i++) {
+                const next = (i + 1) % trackPoints.length;
+                const idx1 = i * 2;
+                const idx2 = next * 2;
+
+                indices.push(idx1, idx1 + 1, idx2);
+                indices.push(idx1 + 1, idx2 + 1, idx2);
+            }
+
+            trackGeo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+            trackGeo.setIndex(indices);
+            trackGeo.computeVertexNormals();
+
+            const trackMat = new THREE.MeshStandardMaterial({
+                color: 0x22252a,
+                roughness: 0.6,
+                metalness: 0.2
+            });
+            const trackRibbon = new THREE.Mesh(trackGeo, trackMat);
+            trackRibbon.receiveShadow = true;
+            scene.add(trackRibbon);
+
+            // Glowing Neon Track Edges
+            createTrackNeonEdges(curve, trackWidth);
+
+            // Spawn Quiz Gates (Rarely placed: 2 gates per track loop)
+            const quizGateIndices = [50, 150];
+            quizGateIndices.forEach(idx => {
+                createQuizGate(trackPoints[idx], idx);
+            });
+
+            // Spawn Powerup Boxes along track
+            const powerupIndices = [25, 75, 125, 175];
+            powerupIndices.forEach(idx => {
+                createPowerupBox(trackPoints[idx]);
+            });
+
+            // Finish Line Arch (Pass tangent direction to align properly)
+            const p1 = trackPoints[0];
+            const p2 = trackPoints[1];
+            const dir = new THREE.Vector3().subVectors(p2, p1).normalize();
+            createFinishLineGate(p1, dir);
+        }
+
+        function createTrackNeonEdges(curve, width) {
+            const points = curve.getPoints(200);
+            const leftPoints = [];
+            const rightPoints = [];
+
+            // Group for Physical Barrier Pillars
+            const barrierGroup = new THREE.Group();
+            const pillarGeo = new THREE.CylinderGeometry(0.3, 0.4, 2.5, 8);
+            const pillarMat = new THREE.MeshStandardMaterial({ color: 0x00f0ff, emissive: 0x0088aa, roughness: 0.3 });
+
+            for (let i = 0; i < points.length; i++) {
+                const p1 = points[i];
+                const p2 = points[(i + 1) % points.length];
+                const dir = new THREE.Vector3().subVectors(p2, p1).normalize();
+                const normal = new THREE.Vector3(-dir.z, 0, dir.x).normalize();
+
+                const leftPos = p1.clone().add(normal.clone().multiplyScalar(width / 2));
+                const rightPos = p1.clone().sub(normal.clone().multiplyScalar(width / 2));
+
+                leftPoints.push(leftPos);
+                rightPoints.push(rightPos);
+
+                // Add physical light guardrail posts every few waypoints
+                if (i % 3 === 0) {
+                    const postL = new THREE.Mesh(pillarGeo, pillarMat);
+                    postL.position.copy(leftPos);
+                    postL.position.y = 1.25;
+
+                    const postR = new THREE.Mesh(pillarGeo, pillarMat);
+                    postR.position.copy(rightPos);
+                    postR.position.y = 1.25;
+
+                    barrierGroup.add(postL, postR);
+                }
+            }
+
+            // Continuous Glowing Barrier Tubes
+            const leftTubeGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(leftPoints, true), 200, 0.3, 8, true);
+            const rightTubeGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rightPoints, true), 200, 0.3, 8, true);
+            const barrierMat = new THREE.MeshBasicMaterial({ color: 0x00f0ff });
+
+            const leftBarrier = new THREE.Mesh(leftTubeGeo, barrierMat);
+            const rightBarrier = new THREE.Mesh(rightTubeGeo, barrierMat);
+            leftBarrier.position.y = 1.0;
+            rightBarrier.position.y = 1.0;
+
+            scene.add(leftBarrier);
+            scene.add(rightBarrier);
+            scene.add(barrierGroup);
+        }
+
+        function createQuizGate(pos, trackIdx) {
+            const gateGroup = new THREE.Group();
+            gateGroup.position.copy(pos);
+            gateGroup.position.y = 4;
+
+            // Orient Quiz Gate towards track direction
+            const pNext = trackPoints[(trackIdx + 1) % trackPoints.length];
+            const dir = new THREE.Vector3().subVectors(pNext, pos).normalize();
+            gateGroup.rotation.y = Math.atan2(dir.x, dir.z);
+
+            // Arch Pillars
+            const pillarGeo = new THREE.CylinderGeometry(0.8, 1.2, 10, 16);
+            const pillarMat = new THREE.MeshStandardMaterial({ color: 0x333344, metalness: 0.8, roughness: 0.2 });
+
+            const leftPillar = new THREE.Mesh(pillarGeo, pillarMat);
+            leftPillar.position.set(-14, 0, 0);
+
+            const rightPillar = new THREE.Mesh(pillarGeo, pillarMat);
+            rightPillar.position.set(14, 0, 0);
+
+            // Glowing Hologram Arch Bar
+            const topBarGeo = new THREE.BoxGeometry(30, 1.5, 1.5);
+            const topBarMat = new THREE.MeshBasicMaterial({ color: 0xffcc00 });
+            const topBar = new THREE.Mesh(topBarGeo, topBarMat);
+            topBar.position.set(0, 5, 0);
+
+            // Gate Hologram Banner Sign
+            const signGeo = new THREE.PlaneGeometry(16, 4);
+            const signMat = new THREE.MeshBasicMaterial({ color: 0xffaa00, transparent: true, opacity: 0.5, side: THREE.DoubleSide });
+            const sign = new THREE.Mesh(signGeo, signMat);
+            sign.position.set(0, 2.5, 0);
+
+            gateGroup.add(leftPillar, rightPillar, topBar, sign);
+            scene.add(gateGroup);
+
+            quizGates.push({ mesh: gateGroup, pos: pos, trackIdx: trackIdx, triggered: false });
+        }
+
+        function createPowerupBox(pos) {
+            const geo = new THREE.BoxGeometry(2.5, 2.5, 2.5);
+            const mat = new THREE.MeshStandardMaterial({
+                color: 0x00ffff,
+                emissive: 0x00aaaa,
+                roughness: 0.2
+            });
+            const box = new THREE.Mesh(geo, mat);
+            box.position.copy(pos);
+            box.position.y = 2.5;
+            scene.add(box);
+
+            powerupBoxes.push({ mesh: box, pos: pos, active: true });
+        }
+
+        function createFinishLineGate(pos, dir) {
+            const finishGroup = new THREE.Group();
+            finishGroup.position.copy(pos);
+            finishGroup.position.y = 5;
+
+            // Rotate gate to face directly along track direction
+            if (dir) {
+                finishGroup.rotation.y = Math.atan2(dir.x, dir.z);
+            }
+
+            const pillarGeo = new THREE.BoxGeometry(2, 10, 2);
+            const pillarMat = new THREE.MeshStandardMaterial({ color: 0xff0055, metalness: 0.9 });
+
+            const p1 = new THREE.Mesh(pillarGeo, pillarMat); p1.position.set(-14, 0, 0);
+            const p2 = new THREE.Mesh(pillarGeo, pillarMat); p2.position.set(14, 0, 0);
+
+            const bannerGeo = new THREE.BoxGeometry(30, 2, 1);
+            const bannerMat = new THREE.MeshBasicMaterial({ color: 0xff0055 });
+            const banner = new THREE.Mesh(bannerGeo, bannerMat);
+            banner.position.set(0, 5, 0);
+
+            finishGroup.add(p1, p2, banner);
+            scene.add(finishGroup);
+        }
+
+        /**
+         * UFO Vehicles Builder Function
+         */
+        function buildUFOMesh(bodyColorHex, glowColorHex) {
+            const ufoGroup = new THREE.Group();
+
+            // Metallic Flying Saucer Disc Body
+            const discGeo = new THREE.CylinderGeometry(4.5, 2.0, 1.2, 32);
+            const discMat = new THREE.MeshStandardMaterial({
+                color: bodyColorHex,
+                metalness: 0.85,
+                roughness: 0.25
+            });
+            const disc = new THREE.Mesh(discGeo, discMat);
+            disc.castShadow = true;
+            ufoGroup.add(disc);
+
+            // Glowing Glass Cockpit Dome
+            const domeGeo = new THREE.SphereGeometry(2.4, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2);
+            const domeMat = new THREE.MeshPhysicalMaterial({
+                color: 0x88ffff,
+                transmission: 0.6,
+                opacity: 1,
+                transparent: true,
+                roughness: 0.1,
+                ior: 1.5
+            });
+            const dome = new THREE.Mesh(domeGeo, domeMat);
+            dome.position.y = 0.5;
+            ufoGroup.add(dome);
+
+            // Bottom Glowing Light Ring Engine
+            const ringGeo = new THREE.TorusGeometry(3.2, 0.3, 16, 32);
+            const ringMat = new THREE.MeshBasicMaterial({ color: glowColorHex });
+            const ring = new THREE.Mesh(ringGeo, ringMat);
+            ring.rotation.x = Math.PI / 2;
+            ring.position.y = -0.4;
+            ufoGroup.add(ring);
+
+            // Bottom Vertical Hover Beam Light
+            const beamGeo = new THREE.ConeGeometry(3.5, 6, 32, 1, true);
+            const beamMat = new THREE.MeshBasicMaterial({
+                color: glowColorHex,
+                transparent: true,
+                opacity: 0.35,
+                side: THREE.DoubleSide
+            });
+            const beam = new THREE.Mesh(beamGeo, beamMat);
+            beam.position.y = -3.2;
+            ufoGroup.add(beam);
+
+            // Protective Energy Shield Mesh (Initially hidden)
+            const shieldGeo = new THREE.SphereGeometry(5.8, 32, 32);
+            const shieldMat = new THREE.MeshBasicMaterial({
+                color: 0x00ffff,
+                transparent: true,
+                opacity: 0.3,
+                wireframe: true
+            });
+            const shieldMesh = new THREE.Mesh(shieldGeo, shieldMat);
+            shieldMesh.name = "shield";
+            shieldMesh.visible = false;
+            ufoGroup.add(shieldMesh);
+
+            return { group: ufoGroup, beam: beam };
+        }
+
+        function createPlayerUFO() {
+            const ufoData = buildUFOMesh(0x2288ff, 0x00ffff);
+            playerUFO = ufoData.group;
+            playerBeam = ufoData.beam;
+
+            // Initial position on starting line
+            playerUFO.position.copy(trackPoints[0]);
+            playerUFO.position.y = 2.5; // Hover height
+            scene.add(playerUFO);
+        }
+
+        function createAIUFOs() {
+            const colors = [
+                { body: 0xff3355, glow: 0xff0055 }, // Red Rival
+                { body: 0x33ff55, glow: 0x00ff66 }, // Green Rival
+                { body: 0xaa33ff, glow: 0xcc00ff }  // Purple Rival
+            ];
+
+            colors.forEach((c, idx) => {
+                const aiData = buildUFOMesh(c.body, c.glow);
+                const aiMesh = aiData.group;
+                
+                // Offset start positions slightly
+                const startPos = trackPoints[0].clone().add(new THREE.Vector3((idx - 1) * 7, 0, -idx * 6));
+                aiMesh.position.copy(startPos);
+                aiMesh.position.y = 2.5;
+
+                scene.add(aiMesh);
+                aiUFOs.push({
+                    mesh: aiMesh,
+                    speed: 0.75 + Math.random() * 0.15,
+                    trackIdx: 0,
+                    lap: 1
+                });
+            });
+        }
+
+        function createDecorations() {
+            // Lunar Station & Props around terrain
+            for (let i = 0; i < 35; i++) {
+                const rockGeo = new THREE.DodecahedronGeometry(2 + Math.random() * 4, 1);
+                const rockMat = new THREE.MeshStandardMaterial({ color: 0x555860, roughness: 0.9 });
+                const rock = new THREE.Mesh(rockGeo, rockMat);
+
+                const randAngle = Math.random() * Math.PI * 2;
+                const randDist = 120 + Math.random() * 350;
+                rock.position.set(Math.cos(randAngle) * randDist, 1, Math.sin(randAngle) * randDist);
+                rock.rotation.set(Math.random(), Math.random(), Math.random());
+                scene.add(rock);
+            }
+        }
+
+        /**
+         * User Inputs & Controls Handler
+         */
+        function setupEventListeners() {
+            // Keyboard Controls
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.up = true;
+                if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.down = true;
+                if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+                if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+                if (e.code === 'Space') {
+                    keys.space = true;
+                    useActivePowerup();
+                }
+            });
+
+            window.addEventListener('keyup', (e) => {
+                if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.up = false;
+                if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.down = false;
+                if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+                if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+                if (e.code === 'Space') keys.space = false;
+            });
+
+            // Touch Control Buttons for Mobile
+            const bindTouch = (id, keyName) => {
+                const btn = document.getElementById(id);
+                if (!btn) return;
+                btn.addEventListener('touchstart', (e) => { e.preventDefault(); keys[keyName] = true; });
+                btn.addEventListener('touchend', (e) => { e.preventDefault(); keys[keyName] = false; });
+            };
+
+            bindTouch('btn-up', 'up');
+            bindTouch('btn-down', 'down');
+            bindTouch('btn-left', 'left');
+            bindTouch('btn-right', 'right');
+
+            document.getElementById('btn-use-item').addEventListener('click', () => {
+                useActivePowerup();
+            });
+
+            // Start & Restart Button Click
+            document.getElementById('start-btn').addEventListener('click', startGame);
+            document.getElementById('restart-btn').addEventListener('click', () => {
+                window.location.reload();
+            });
+        }
+
+        /**
+         * Game State Management
+         */
+        function startGame() {
+            audio.init();
+            document.getElementById('start-overlay').classList.add('hidden');
+            document.getElementById('hud').classList.remove('hidden');
+            isGameStarted = true;
+        }
+
+        function triggerQuiz() {
+            if (isPaused) return;
+            isPaused = true;
+
+            const modal = document.getElementById('quiz-modal');
+            const qBox = document.getElementById('quiz-question');
+            const optionsBox = document.getElementById('quiz-options');
+
+            // Pick random question from E-LAB Electronics database
+            const randomQuiz = QUIZ_QUESTIONS[Math.floor(Math.random() * QUIZ_QUESTIONS.length)];
+            qBox.innerText = randomQuiz.q;
+            optionsBox.innerHTML = '';
+
+            // Shuffle options visually while keeping track of original correct index
+            const shuffledOptions = randomQuiz.a.map((opt, idx) => ({ text: opt, isCorrect: idx === randomQuiz.correct }));
+            shuffledOptions.sort(() => Math.random() - 0.5);
+
+            shuffledOptions.forEach((optObj) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full py-3 px-4 rounded-xl bg-slate-800 hover:bg-cyan-600/40 border border-slate-600 text-left font-medium transition duration-200 text-sm flex items-center justify-between";
+                btn.innerHTML = `<span>${optObj.text}</span> <i class="fa-solid fa-chevron-right text-xs text-gray-400"></i>`;
+                
+                btn.onclick = () => {
+                    modal.classList.add('hidden');
+                    isPaused = false;
+
+                    if (optObj.isCorrect) {
+                        // Correct Answer Bonus -> Give Super Boost
+                        correctAnswersCount++;
+                        applySuperBoost();
+                        showNotification("JAWABAN BENAR! (E-LAB BONUS) SUPER NITRO! 🚀");
+                    } else {
+                        showNotification("JAWABAN KURANG TEPAT! TETAP SEMANGAT!");
+                    }
+                };
+                optionsBox.appendChild(btn);
+            });
+
+            modal.classList.remove('hidden');
+        }
+
+        function applySuperBoost() {
+            speed = maxSpeed * 1.8;
+            audio.playBoostSound();
+            
+            // Visual Speed Warp Effect
+            const shield = playerUFO.getObjectByName("shield");
+            if (shield) {
+                shield.visible = true;
+                setTimeout(() => { if (!hasShield) shield.visible = false; }, 2500);
+            }
+        }
+
+        function useActivePowerup() {
+            if (!activePowerup) return;
+
+            if (activePowerup === 'BOOST') {
+                applySuperBoost();
+            } else if (activePowerup === 'SHIELD') {
+                hasShield = true;
+                const shield = playerUFO.getObjectByName("shield");
+                if (shield) shield.visible = true;
+                audio.playBoostSound();
+                showNotification("PERISAI ENERGI AKTIF! 🛡️");
+                setTimeout(() => {
+                    hasShield = false;
+                    if (shield) shield.visible = false;
+                }, 6000);
+            }
+
+            activePowerup = null;
+            updateItemHUD(null);
+        }
+
+        function updateItemHUD(itemType) {
+            const icon = document.getElementById('item-icon');
+            if (!itemType) {
+                icon.className = "fa-solid fa-question text-gray-500 text-2xl";
+            } else if (itemType === 'BOOST') {
+                icon.className = "fa-solid fa-bolt text-yellow-400 text-2xl animate-bounce";
+            } else if (itemType === 'SHIELD') {
+                icon.className = "fa-solid fa-shield-halved text-cyan-400 text-2xl animate-pulse";
+            }
+        }
+
+        function showNotification(msg) {
+            const el = document.getElementById('hud-msg');
+            el.innerText = msg;
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('hidden'), 2500);
+        }
+
+        /**
+         * Main Game Loop Physics & Render Logic
+         */
+        let clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const delta = clock.getDelta();
+            const time = clock.getElapsedTime();
+
+            if (isGameStarted && !isPaused && !isFinished) {
+                raceTime += delta;
+                updateTimerHUD();
+
+                updatePlayerPhysics(delta);
+                updateAIPhysics(delta);
+                checkCollisions();
+            }
+
+            // UFO Hovering Floating Animation Effect
+            if (playerUFO) {
+                playerUFO.position.y = 2.5 + Math.sin(time * 4) * 0.3; // Hover Bobbing
+                if (playerBeam) {
+                    playerBeam.material.opacity = 0.25 + Math.sin(time * 8) * 0.15; // Pulse Beam Light
+                }
+            }
+
+            // Animate Powerup Boxes Rotation
+            powerupBoxes.forEach(p => {
+                if (p.mesh) p.mesh.rotation.y += 0.02;
+            });
+
+            // Rotate Earth slowly in background
+            if (starsParticle) starsParticle.rotation.y += 0.0001;
+
+            renderer.render(scene, camera);
+        }
+
+        function updatePlayerPhysics(delta) {
+            // Acceleration & Steering
+            if (keys.up) {
+                speed = Math.min(speed + acceleration, maxSpeed);
+            } else if (keys.down) {
+                speed = Math.max(speed - acceleration, -maxSpeed * 0.4);
+            } else {
+                speed *= friction;
+            }
+
+            if (keys.left) turnAngle += 0.035;
+            if (keys.right) turnAngle -= 0.035;
+
+            // Apply rotation and forward movement vector
+            playerUFO.rotation.y = turnAngle;
+
+            // UFO Tilting when turning (Beach Buggy feel)
+            const tilt = keys.left ? -0.2 : (keys.right ? 0.2 : 0);
+            playerUFO.rotation.z = THREE.MathUtils.lerp(playerUFO.rotation.z, tilt, 0.1);
+
+            const forwardVector = new THREE.Vector3(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), turnAngle);
+            const nextPos = playerUFO.position.clone().add(forwardVector.clone().multiplyScalar(speed));
+
+            // Track Barrier Collision Constraint (Keep UFO inside boundaries)
+            let closestTrackPoint = trackPoints[0];
+            let minDist = Infinity;
+            for (let i = 0; i < trackPoints.length; i++) {
+                const d = nextPos.distanceTo(trackPoints[i]);
+                if (d < minDist) {
+                    minDist = d;
+                    closestTrackPoint = trackPoints[i];
+                }
+            }
+
+            // Max distance allowed from track center line (Track width / 2)
+            if (minDist > 11.5) {
+                speed *= -0.3; // Push back bounce off barrier
+                audio.playCollisionSound();
+                // Push back slightly towards track center
+                const pushDir = new THREE.Vector3().subVectors(closestTrackPoint, nextPos).normalize();
+                playerUFO.position.add(pushDir.multiplyScalar(0.8));
+            } else {
+                playerUFO.position.copy(nextPos);
+            }
+
+            // Update Engine Sound Frequency according to Speed
+            audio.updateEngineSound(Math.abs(speed) / maxSpeed);
+
+            // Speedometer HUD update
+            document.getElementById('hud-speed').innerText = Math.round(Math.abs(speed) * 120);
+
+            // Third-Person Camera Follow Engine
+            const cameraOffset = new THREE.Vector3(0, 8, 22).applyAxisAngle(new THREE.Vector3(0, 1, 0), turnAngle);
+            const targetCamPos = playerUFO.position.clone().add(cameraOffset);
+            camera.position.lerp(targetCamPos, 0.1);
+            camera.lookAt(playerUFO.position.clone().add(new THREE.Vector3(0, 2, 0)));
+
+            // Track Progress & Lap Counter Logic
+            trackLapProgress();
+        }
+
+        function updateAIPhysics(delta) {
+            aiUFOs.forEach((ai) => {
+                const targetPoint = trackPoints[ai.trackIdx];
+                const dist = ai.mesh.position.distanceTo(targetPoint);
+
+                if (dist < 12) {
+                    ai.trackIdx = (ai.trackIdx + 1) % trackPoints.length;
+                }
+
+                // AI Steering towards waypoint
+                const dir = new THREE.Vector3().subVectors(targetPoint, ai.mesh.position).normalize();
+                ai.mesh.position.add(dir.multiplyScalar(ai.speed));
+                ai.mesh.lookAt(targetPoint);
+
+                // AI Hover Bobbing Animation
+                ai.mesh.position.y = 2.5 + Math.sin(clock.getElapsedTime() * 3 + ai.speed) * 0.25;
+            });
+        }
+
+        /**
+         * Collision & Trigger Detection
+         */
+        function checkCollisions() {
+            // Check Collision with Powerup Boxes
+            powerupBoxes.forEach(p => {
+                if (p.active && playerUFO.position.distanceTo(p.pos) < 5) {
+                    p.active = false;
+                    p.mesh.visible = false;
+                    audio.playItemPickSound();
+
+                    // Assign Random Powerup
+                    activePowerup = Math.random() > 0.5 ? 'BOOST' : 'SHIELD';
+                    updateItemHUD(activePowerup);
+                    showNotification(`MEMPEROLEH POWER-UP: ${activePowerup}!`);
+
+                    // Respawn box after 8 seconds
+                    setTimeout(() => {
+                        p.active = true;
+                        p.mesh.visible = true;
+                    }, 8000);
+                }
+            });
+
+            // Check Trigger with Quiz Gates (Rare Soal Event)
+            quizGates.forEach(g => {
+                if (!g.triggered && playerUFO.position.distanceTo(g.pos) < 10) {
+                    g.triggered = true;
+                    triggerQuiz();
+
+                    // Reset gate trigger state after 20 seconds
+                    setTimeout(() => { g.triggered = false; }, 20000);
+                }
+            });
+
+            // UFO vs AI Collision
+            aiUFOs.forEach(ai => {
+                if (playerUFO.position.distanceTo(ai.mesh.position) < 6) {
+                    if (!hasShield) {
+                        speed *= -0.4; // Knockback bounce
+                        audio.playCollisionSound();
+                    }
+                }
+            });
+        }
+
+        /**
+         * Lap Tracking & Race Standings Calculation
+         */
+        function trackLapProgress() {
+            // Find closest track point index
+            let minDist = Infinity;
+            let closestIdx = 0;
+
+            for (let i = 0; i < trackPoints.length; i++) {
+                const d = playerUFO.position.distanceTo(trackPoints[i]);
+                if (d < minDist) {
+                    minDist = d;
+                    closestIdx = i;
+                }
+            }
+
+            // Lap Completed Check (Passing start line index 0 from high index)
+            if (currentTrackProgress > 180 && closestIdx < 15) {
+                currentLap++;
+                document.getElementById('hud-lap').innerText = `${currentLap}/${TOTAL_LAPS}`;
+
+                if (currentLap > TOTAL_LAPS) {
+                    finishRace();
+                } else {
+                    // Trigger Quiz on New Lap Completion
+                    showNotification(`LAP ${currentLap} DIMULAI!`);
+                    triggerQuiz();
+                }
+            }
+            currentTrackProgress = closestIdx;
+
+            // Update Race Position Ranking (Player vs AI)
+            let pos = 1;
+            aiUFOs.forEach(ai => {
+                // Total distance score = lap * points length + current index
+                const aiScore = ai.lap * trackPoints.length + ai.trackIdx;
+                const playerScore = currentLap * trackPoints.length + currentTrackProgress;
+                if (aiScore > playerScore) pos++;
+            });
+            document.getElementById('hud-pos').innerText = `${pos}/4`;
+        }
+
+        function finishRace() {
+            isFinished = true;
+            document.getElementById('hud').classList.add('hidden');
+            document.getElementById('finish-modal').classList.remove('hidden');
+
+            const finalPosStr = document.getElementById('hud-pos').innerText.split('/')[0];
+            document.getElementById('final-pos').innerText = finalPosStr;
+            document.getElementById('final-time').innerText = formatTime(raceTime);
+            document.getElementById('final-quiz').innerText = `${correctAnswersCount} Benar`;
+        }
+
+        function updateTimerHUD() {
+            document.getElementById('hud-timer').innerText = formatTime(raceTime);
+        }
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            const ms = Math.floor((seconds % 1) * 100);
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}.${ms.toString().padStart(2, '0')}`;
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        // Initialize 3D Engine on Window Load
+        window.onload = function () {
+            initScene();
+            setupEventListeners();
+            animate();
+        };
+    </script>
+</body>
+</html>

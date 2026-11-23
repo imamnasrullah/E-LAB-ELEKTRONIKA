@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071b35">
+  <title>E-LAB Elektronika | Sensor, Transduser & Aktuator</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.5/three.js/build/ar-threex.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.5/aframe/build/aframe-ar.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#home" aria-label="E-LAB beranda"><span class="brand-icon">⌁</span><span>E-LAB <b>ELEKTRONIKA</b></span></a>
+  <button class="menu-toggle" id="menuToggle" aria-label="Buka navigasi">☰</button>
+  <nav id="mainNav">
+    <a href="#home" class="nav-link active">Beranda</a><a href="#materi" class="nav-link">Materi</a>
+    <a href="#simulasi" class="nav-link">Simulasi</a><a href="#game" class="nav-link">Game 3D</a><a href="#ar" class="nav-link">Augmented Reality</a>
+    <a href="#kuis" class="nav-link">Evaluasi</a><a href="#petunjuk" class="nav-link">Petunjuk</a>
+  </nav>
+</header>
+
+<main>
+<section id="home" class="hero section">
+  <div class="hero-copy">
+    <div class="eyebrow"><span class="pulse"></span> VIRTUAL ELECTRONICS LABORATORY</div>
+    <h1>Jelajahi cara kerja<br><span>elektronika.</span></h1>
+    <p>Laboratorium pembelajaran interaktif untuk memahami sensor, transduser, dan aktuator melalui materi, simulasi, visualisasi 3D, dan Augmented Reality.</p>
+    <div class="hero-actions"><a class="btn primary" href="#materi">Mulai belajar <span>→</span></a><a class="btn secondary" href="#simulasi">Coba simulasi</a></div>
+    <div class="hero-meta"><div><b>03</b><small>Modul utama</small></div><div><b>04</b><small>Simulasi interaktif</small></div><div><b>03</b><small>Pengalaman AR</small></div></div>
+  </div>
+  <div class="hero-visual" aria-label="Ilustrasi laboratorium elektronika">
+    <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+    <div class="chip"><span> E </span><small>EMBEDDED<br>SYSTEMS</small></div>
+    <div class="float-card fc-one">◉ <span>ULTRASONIC</span><b>40 kHz</b></div>
+    <div class="float-card fc-two">⌁ <span>SERVO ANGLE</span><b>0° — 180°</b></div>
+    <div class="circuit-line"></div>
+  </div>
+</section>
+
+<section class="stats-strip"><div><span class="stat-dot"></span> Pembelajaran berbasis simulasi</div><div>Belajar mandiri · Eksplorasi · Evaluasi</div><div class="progress-wrap"><span id="progressText">Progres 0%</span><div class="progress-track"><i id="progressBar"></i></div></div></section>
+
+<section id="materi" class="section content-section">
+  <div class="section-heading"><div><div class="eyebrow">01 / LEARNING MODULES</div><h2>Modul pembelajaran</h2><p>Pelajari konsep dasar, prinsip kerja, dan penerapan komponen elektronika.</p></div><span class="section-mark">03 MODUL</span></div>
+  <div class="module-grid">
+    <article class="module-card"><div class="module-art art-sensor"><div class="sensor-graphic"><i></i><i></i><i></i></div><span>HC-SR04</span></div><div class="module-body"><span class="tag">MODUL 01 · INPUT</span><h3>Sensor</h3><p>Mengenal perangkat yang mendeteksi perubahan besaran fisik dan mengubahnya menjadi sinyal.</p><ul><li>Pengertian & klasifikasi sensor</li><li>Prinsip pantulan gelombang ultrasonik</li><li>Aplikasi pengukuran jarak</li></ul><button class="text-btn" data-open="sensor">Pelajari modul <b>→</b></button></div></article>
+    <article class="module-card"><div class="module-art art-trans"><div class="gas-graphic"><span>MQ</span><i></i><i></i><i></i></div><span>MQ-2</span></div><div class="module-body"><span class="tag">MODUL 02 · KONVERSI</span><h3>Transduser</h3><p>Memahami proses konversi energi atau besaran fisik menjadi bentuk sinyal lain.</p><ul><li>Transduser input dan output</li><li>Elemen sensitif gas MQ-2</li><li>Respons terhadap konsentrasi gas</li></ul><button class="text-btn" data-open="transduser">Pelajari modul <b>→</b></button></div></article>
+    <article class="module-card"><div class="module-art art-act"><div class="servo-graphic"><div class="servo-arm"></div><div class="servo-base"></div></div><span>SG90</span></div><div class="module-body"><span class="tag">MODUL 03 · OUTPUT</span><h3>Aktuator</h3><p>Mempelajari perangkat yang menghasilkan gerakan atau aksi berdasarkan sinyal kendali.</p><ul><li>Jenis dan fungsi aktuator</li><li>Motor servo dan sinyal PWM</li><li>Pengaturan posisi sudut</li></ul><button class="text-btn" data-open="aktuator">Pelajari modul <b>→</b></button></div></article>
+  </div>
+  <div class="lesson-panel" id="lessonPanel" hidden><div class="lesson-top"><div><span class="tag" id="lessonTag">MODUL</span><h3 id="lessonTitle"></h3></div><button class="close-btn" id="closeLesson" aria-label="Tutup materi">×</button></div><div id="lessonContent" class="lesson-content"></div><div class="lesson-actions"><button class="btn secondary" id="speakLesson">▶ Dengarkan materi</button><button class="btn primary" id="completeLesson">Tandai selesai ✓</button></div></div>
+</section>
+
+<section id="simulasi" class="section dark-section">
+  <div class="section-heading"><div><div class="eyebrow">02 / INTERACTIVE LAB</div><h2>Elektronika 3D Studio</h2><p>Eksplorasi komponen dan simulasi rangkaian melalui aplikasi pembelajaran interaktif TA MP1.</p></div><span class="section-mark">3D STUDIO</span></div>
+  <div class="embedded-app-card">
+    <div class="embedded-app-head"><div><span class="tag">SIMULASI PENGGANTI</span><h3>TA MP1 · Bedah Komponen & Simulasi Rangkaian</h3><p>Aplikasi simulasi dijalankan langsung di dalam halaman E-LAB-ELEKTRONIKA.</p></div><a class="btn secondary" href="assets/simulations/TA%20MP1.html" target="_blank" rel="noopener">Buka layar penuh ↗</a></div>
+    <iframe class="embedded-app-frame simulation-frame" src="assets/simulations/TA%20MP1.html" title="TA MP1 - Elektronika 3D Studio" loading="lazy" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>
+  </div>
+</section>
+
+<section id="game" class="section dark-section game-section">
+  <div class="section-heading"><div><div class="eyebrow">03 / PLAY & LEARN</div><h2>UFO Lunar Racing</h2><p>Balapan 3D di permukaan Bulan dengan kuis elektronika, power-up, dan kontrol keyboard maupun layar sentuh.</p></div><span class="section-mark">3D GAME</span></div>
+  <div class="embedded-app-card game-card">
+    <div class="embedded-app-head"><div><span class="tag">GAME EDUKASI PENGGANTI</span><h3>LUNAR UFO RACER · Moon Championship</h3><p>Gunakan tombol Mulai Balapan di dalam game. Untuk pengalaman lebih luas, buka game di tab baru.</p></div><a class="btn secondary" href="assets/games/ufo_lunar_racing.html" target="_blank" rel="noopener">Buka game penuh ↗</a></div>
+    <iframe class="embedded-app-frame game-frame" src="assets/games/ufo_lunar_racing.html" title="UFO Lunar Racing 3D" loading="lazy" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>
+  </div>
+</section>
+
+<section id="ar" class="section content-section">
+  <div class="section-heading"><div><div class="eyebrow">03 / AUGMENTED REALITY</div><h2>Komponen dalam AR</h2><p>Amati model 3D komponen melalui kamera atau gunakan mode 3D tanpa marker.</p></div><span class="section-mark">3D + AR</span></div>
+  <div class="ar-layout">
+    <div class="ar-selector"><button class="ar-choice active" data-ar="hc"><span class="ar-icon">◉</span><span><b>HC-SR04</b><small>Sensor ultrasonik</small></span><span>→</span></button><button class="ar-choice" data-ar="mq"><span class="ar-icon">▦</span><span><b>MQ-2</b><small>Sensor gas</small></span><span>→</span></button><button class="ar-choice" data-ar="sg"><span class="ar-icon">⚙</span><span><b>SG90</b><small>Motor servo</small></span><span>→</span></button>
+      <div class="ar-instructions"><b>Petunjuk AR</b><ol><li>Buka halaman ini di browser dengan izin kamera.</li><li>Tekan <b>Mulai AR</b>, lalu arahkan kamera ke marker Hiro.</li><li>Gerakkan perangkat untuk melihat model dari sudut berbeda.</li></ol><a href="assets/markers/hiro-marker-info.svg" target="_blank">Lihat referensi marker Hiro ↗</a><small>AR memerlukan HTTPS atau localhost dan koneksi internet untuk memuat pustaka. Izin kamera bergantung pada browser.</small></div>
+    </div>
+    <div class="ar-stage"><div class="ar-stage-head"><div><span class="tag">3D VIEWER</span><h3 id="arTitle">Sensor ultrasonik HC-SR04</h3></div><span class="live-dot">MODEL 3D</span></div>
+      <div class="model-view" id="modelView">
+        <div class="model-hc" id="modelHc"><div class="pcb"><div class="transducer t1"><i></i></div><div class="transducer t2"><i></i></div><span>HC-SR04</span><small>ULTRASONIC</small><b class="pin-row">VCC TRIG ECHO GND</b></div></div>
+        <div class="model-mq" id="modelMq" hidden><div class="mq-3d"><div class="mq-mesh"></div><div class="mq-ring"></div><b>MQ-2</b><small>GAS SENSOR</small><i></i><i></i></div></div>
+        <div class="model-sg" id="modelSg" hidden><div class="sg-3d"><div class="sg-case">TowerPro<br><b>SG90</b></div><div class="sg-wheel"><i></i><i></i><i></i></div><div class="sg-cable"></div></div></div>
+        <div class="model-controls"><button id="rotateModel" class="icon-btn" title="Putar model">↻ Putar</button><button id="resetModel" class="icon-btn" title="Atur ulang">Reset</button></div>
+      </div>
+      <div class="ar-detail"><div><span class="tag">MENGENAL KOMPONEN</span><p id="arDescription">HC-SR04 mengukur jarak dengan memancarkan gelombang ultrasonik dan menerima pantulannya.</p></div><button class="btn primary" id="startAR">Mulai AR ↗</button></div>
+      <div class="ar-camera" id="arCamera" hidden><div class="camera-head"><b>AR CAMERA · MARKER HIRO</b><button id="closeAR" class="close-btn">×</button></div><div class="camera-help">Arahkan kamera ke marker Hiro. Model akan muncul di atas marker.</div><div class="camera-mount" id="cameraMount"></div></div>
+    </div>
+  </div>
+  <div class="note-box"><b>Catatan kompatibilitas:</b> Jika kamera atau AR tidak didukung, gunakan penampil 3D di atas. Model 3D pada halaman ini adalah ilustrasi edukatif, bukan replika CAD berskala presisi.</div>
+</section>
+
+<section id="media" class="section dark-section">
+  <div class="section-heading"><div><div class="eyebrow">05 / MULTIMEDIA</div><h2>Video demonstrasi</h2><p>Tempatkan video demonstrasi praktikum untuk tiap kelompok komponen.</p></div><span class="section-mark">WATCH & LEARN</span></div>
+  <div class="video-grid">
+    <article class="video-card"><div class="video-frame"><video controls preload="metadata" poster="assets/images/video-sensor.svg" id="videoSensor"><source src="assets/videos/sensor-demo.mp4" type="video/mp4">Browser tidak mendukung video.</video><span>01</span></div><h3>Demonstrasi Sensor</h3><p>Pengujian sensor ultrasonik HC-SR04.</p><small>Ganti file: assets/videos/sensor-demo.mp4</small></article>
+    <article class="video-card"><div class="video-frame"><video controls preload="metadata" poster="assets/images/video-transduser.svg" id="videoTrans"><source src="assets/videos/transduser-demo.mp4" type="video/mp4">Browser tidak mendukung video.</video><span>02</span></div><h3>Demonstrasi Transduser</h3><p>Respons modul sensor gas MQ-2.</p><small>Ganti file: assets/videos/transduser-demo.mp4</small></article>
+    <article class="video-card"><div class="video-frame"><video controls preload="metadata" poster="assets/images/video-aktuator.svg" id="videoAct"><source src="assets/videos/aktuator-demo.mp4" type="video/mp4">Browser tidak mendukung video.</video><span>03</span></div><h3>Demonstrasi Aktuator</h3><p>Kontrol posisi motor servo SG90.</p><small>Ganti file: assets/videos/aktuator-demo.mp4</small></article>
+  </div>
+  <p class="video-note">Video demo belum disertakan karena file demonstrasi spesifik perlu direkam atau dipilih oleh pengajar. Sediakan video MP4 dengan nama file di atas atau ubah URL <code>source</code> pada index.html.</p>
+</section>
+
+<section id="kuis" class="section content-section">
+  <div class="section-heading"><div><div class="eyebrow">06 / KNOWLEDGE CHECK</div><h2>Evaluasi pemahaman</h2><p>Jawab 10 pertanyaan untuk mengukur pemahaman materi.</p></div><span class="section-mark">10 SOAL</span></div>
+  <div class="quiz-wrap"><div class="quiz-top"><div><span class="tag">KUIS INTERAKTIF</span><h3 id="quizCounter">Pertanyaan 1 dari 10</h3></div><div class="quiz-progress"><span id="quizProgress"></span></div></div><div id="quizQuestion" class="quiz-question"></div><div id="quizOptions" class="quiz-options"></div><div id="quizFeedback" class="quiz-feedback" hidden></div><div class="quiz-controls"><button id="quizNext" class="btn primary" disabled>Berikutnya →</button><button id="quizRestart" class="btn secondary" hidden>Ulangi kuis</button></div><div id="quizResult" class="quiz-result" hidden></div></div>
+</section>
+
+<section id="petunjuk" class="section guide-section">
+  <div class="section-heading"><div><div class="eyebrow">07 / USER GUIDE</div><h2>Petunjuk penggunaan</h2><p>Ikuti alur belajar agar seluruh fitur dapat digunakan dengan optimal.</p></div></div>
+  <div class="guide-grid"><div class="guide-item"><b>01</b><h3>Pelajari materi</h3><p>Pilih salah satu modul Sensor, Transduser, atau Aktuator. Gunakan tombol narasi untuk mendengarkan penjelasan melalui fitur text-to-speech browser.</p></div><div class="guide-item"><b>02</b><h3>Jalankan simulasi</h3><p>Jalankan Elektronika 3D Studio (TA MP1) pada bagian Simulasi. Gunakan kontrol yang tersedia di dalam aplikasi untuk mengeksplorasi komponen dan rangkaian.</p></div><div class="guide-item"><b>03</b><h3>Jelajahi AR</h3><p>Izinkan akses kamera, arahkan ke marker Hiro. Bila AR gagal, tetap gunakan penampil model 3D interaktif tanpa kamera.</p></div><div class="guide-item"><b>04</b><h3>Kerjakan evaluasi</h3><p>Jawab seluruh pertanyaan. Setelah selesai, nilai dan pembahasan setiap jawaban akan ditampilkan.</p></div></div>
+  <div class="technical-note"><b>Menjalankan website:</b> Buka folder proyek di VS Code, pasang ekstensi Live Server, klik kanan <code>index.html</code> → <b>Open with Live Server</b>. AR/kamera memerlukan localhost atau HTTPS. Beberapa CDN membutuhkan koneksi internet.</div>
+</section>
+</main>
+<footer><a class="brand" href="#home"><span class="brand-icon">⌁</span><span>E-LAB <b>ELEKTRONIKA</b></span></a><p>Media Pembelajaran Berbasis Komputer · Pendidikan Teknik Elektronika</p><span>© 2026 · Virtual Electronics Laboratory</span></footer>
+<script src="js/app.js"></script><script src="js/ar.js"></script><script src="js/quiz.js"></script>
+</body></html>
