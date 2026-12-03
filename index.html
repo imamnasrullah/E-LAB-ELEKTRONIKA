@@ -6,23 +6,33 @@
   <meta name="theme-color" content="#071b35">
   <title>E-LAB Elektronika | Sensor, Transduser & Aktuator</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <script>document.documentElement.classList.add("js")</script>
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.5/three.js/build/ar-threex.js"></script>
   <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.5/aframe/build/aframe-ar.js"></script>
 </head>
 <body>
+<div id="scrollbar" aria-hidden="true"></div>
 <header class="topbar">
   <a class="brand" href="#home" aria-label="E-LAB beranda"><span class="brand-icon">⌁</span><span>E-LAB <b>ELEKTRONIKA</b></span></a>
+  <a href="#petunjuk" class="nav-link guide-shortcut"><span>ⓘ</span> Petunjuk penggunaan</a>
   <button class="menu-toggle" id="menuToggle" aria-label="Buka navigasi">☰</button>
   <nav id="mainNav">
-    <a href="#home" class="nav-link active">Beranda</a><a href="#materi" class="nav-link">Materi</a>
-    <a href="#simulasi" class="nav-link">Simulasi</a><a href="#game" class="nav-link">Game 3D</a><a href="#ar" class="nav-link">Augmented Reality</a>
-    <a href="#kuis" class="nav-link">Evaluasi</a><a href="#petunjuk" class="nav-link">Petunjuk</a>
+    <a href="#home" class="nav-link active"><span>⌂</span> Beranda</a><a href="#profil" class="nav-link"><span class="nav-svg-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.4-3.1 2.4-4.8 5.5-4.8s5.1 1.7 5.5 4.8"/><path d="M16 7.2a3 3 0 0 1 0 5.8M17 14.5c2.1.5 3.3 2 3.6 4.5"/></svg></span> Profil Tim</a><a href="#materi" class="nav-link"><span>▤</span> Modul Pembelajaran</a>
+    <a href="#simulasi" class="nav-link"><span>⌘</span> Simulasi</a><a href="#game" class="nav-link"><span class="nav-svg-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.2 8.2h9.6a4 4 0 0 1 3.8 3l1 4.1a2.5 2.5 0 0 1-4.1 2.4l-2.1-1.8H8.6l-2.1 1.8a2.5 2.5 0 0 1-4.1-2.4l1-4.1a4 4 0 0 1 3.8-3Z"/><path d="M7.5 11v4M5.5 13h4M16.5 12h.01M18.5 14h.01"/></svg></span> Game</a><a href="#ar" class="nav-link"><span>◎</span> Augmented Reality</a>
+    <a href="#media" class="nav-link"><span>▶</span> Video Demonstrasi</a><a href="#kuis" class="nav-link"><span>✎</span> Evaluasi</a>
   </nav>
 </header>
 
 <main>
-<section id="home" class="hero section">
+<section id="petunjuk" data-page="petunjuk" class="section guide-section">
+  <div class="section-heading"><div><div class="eyebrow">07 / USER GUIDE</div><h2>Petunjuk penggunaan</h2><p>Ikuti alur belajar agar seluruh fitur dapat digunakan dengan optimal.</p></div></div>
+  <div class="guide-grid"><div class="guide-item"><b>01</b><h3>Pelajari materi</h3><p>Pilih salah satu modul Sensor, Transduser, atau Aktuator.</p></div><div class="guide-item"><b>02</b><h3>Jalankan simulasi</h3><p>Jalankan Elektronika 3D Studio (TA MP1) pada bagian Simulasi. Gunakan kontrol yang tersedia di dalam aplikasi untuk mengeksplorasi komponen dan rangkaian.</p></div><div class="guide-item"><b>03</b><h3>Jelajahi AR</h3><p>Izinkan akses kamera, arahkan ke marker Hiro. Bila AR gagal, tetap gunakan penampil model 3D interaktif tanpa kamera.</p></div><div class="guide-item"><b>04</b><h3>Kerjakan evaluasi</h3><p>Jawab seluruh pertanyaan. Setelah selesai, nilai dan pembahasan setiap jawaban akan ditampilkan.</p></div></div>
+  <div class="technical-note"><b>Menjalankan website:</b> Buka folder proyek di VS Code, pasang ekstensi Live Server, klik kanan <code>index.html</code> → <b>Open with Live Server</b>. AR/kamera memerlukan localhost atau HTTPS. Beberapa CDN membutuhkan koneksi internet.</div>
+</section>
+
+<section id="home" data-page="home" class="hero section">
   <div class="hero-copy">
     <div class="eyebrow"><span class="pulse"></span> VIRTUAL ELECTRONICS LABORATORY</div>
     <h1>Jelajahi cara kerja<br><span>elektronika.</span></h1>
@@ -35,23 +45,36 @@
     <div class="chip"><span> E </span><small>EMBEDDED<br>SYSTEMS</small></div>
     <div class="float-card fc-one">◉ <span>ULTRASONIC</span><b>40 kHz</b></div>
     <div class="float-card fc-two">⌁ <span>SERVO ANGLE</span><b>0° — 180°</b></div>
+    <div class="float-card fc-three"><svg class="game-float-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 8.2h9.6a4 4 0 0 1 3.8 3l1 4.1a2.5 2.5 0 0 1-4.1 2.4l-2.1-1.8H8.6l-2.1 1.8a2.5 2.5 0 0 1-4.1-2.4l1-4.1a4 4 0 0 1 3.8-3Z"/><path d="M7.5 11v4M5.5 13h4M16.5 12h.01M18.5 14h.01"/></svg><span>GAME</span><b>Electronics Bird</b></div>
     <div class="circuit-line"></div>
   </div>
 </section>
 
-<section class="stats-strip"><div><span class="stat-dot"></span> Pembelajaran berbasis simulasi</div><div>Belajar mandiri · Eksplorasi · Evaluasi</div><div class="progress-wrap"><span id="progressText">Progres 0%</span><div class="progress-track"><i id="progressBar"></i></div></div></section>
+<section class="stats-strip" data-page="home"><div><span class="stat-dot"></span> Pembelajaran berbasis simulasi</div><div>Belajar mandiri · Eksplorasi · Evaluasi</div><div class="progress-wrap"><span id="progressText">Progres 0%</span><div class="progress-track"><i id="progressBar"></i></div></div></section>
 
-<section id="materi" class="section content-section">
-  <div class="section-heading"><div><div class="eyebrow">01 / LEARNING MODULES</div><h2>Modul pembelajaran</h2><p>Pelajari konsep dasar, prinsip kerja, dan penerapan komponen elektronika.</p></div><span class="section-mark">03 MODUL</span></div>
-  <div class="module-grid">
-    <article class="module-card"><div class="module-art art-sensor"><div class="sensor-graphic"><i></i><i></i><i></i></div><span>HC-SR04</span></div><div class="module-body"><span class="tag">MODUL 01 · INPUT</span><h3>Sensor</h3><p>Mengenal perangkat yang mendeteksi perubahan besaran fisik dan mengubahnya menjadi sinyal.</p><ul><li>Pengertian & klasifikasi sensor</li><li>Prinsip pantulan gelombang ultrasonik</li><li>Aplikasi pengukuran jarak</li></ul><button class="text-btn" data-open="sensor">Pelajari modul <b>→</b></button></div></article>
-    <article class="module-card"><div class="module-art art-trans"><div class="gas-graphic"><span>MQ</span><i></i><i></i><i></i></div><span>MQ-2</span></div><div class="module-body"><span class="tag">MODUL 02 · KONVERSI</span><h3>Transduser</h3><p>Memahami proses konversi energi atau besaran fisik menjadi bentuk sinyal lain.</p><ul><li>Transduser input dan output</li><li>Elemen sensitif gas MQ-2</li><li>Respons terhadap konsentrasi gas</li></ul><button class="text-btn" data-open="transduser">Pelajari modul <b>→</b></button></div></article>
-    <article class="module-card"><div class="module-art art-act"><div class="servo-graphic"><div class="servo-arm"></div><div class="servo-base"></div></div><span>SG90</span></div><div class="module-body"><span class="tag">MODUL 03 · OUTPUT</span><h3>Aktuator</h3><p>Mempelajari perangkat yang menghasilkan gerakan atau aksi berdasarkan sinyal kendali.</p><ul><li>Jenis dan fungsi aktuator</li><li>Motor servo dan sinyal PWM</li><li>Pengaturan posisi sudut</li></ul><button class="text-btn" data-open="aktuator">Pelajari modul <b>→</b></button></div></article>
+<section id="profil" data-page="profil" class="section content-section profile-dashboard">
+  <div class="section-heading"><div><div class="eyebrow">TEAM / PROFILE</div><h2>Profil pengembang & pembimbing</h2><p>Tim Pendidikan Teknik Elektronika yang terlibat dalam pengembangan media E-LAB-ELEKTRONIKA.</p></div><span class="section-mark">06 PROFIL</span></div>
+  <div class="profile-dashboard-grid">
+    <article class="profile-card profile-lecturer"><img src="assets/images/profiles/hendra.png" alt="Foto Dr. Hendra Hidayat"><div class="profile-card-info"><span class="profile-role">DOSEN PEMBIMBING</span><h3>Dr. Hendra Hidayat, S.Pd., M.Pd.</h3><p>NIP 198703052020121012</p><small>Pendidikan Teknik Elektronika</small></div></article>
+    <article class="profile-card"><img src="assets/images/profiles/imam.png" alt="Foto Imam Nasrullah"><div class="profile-card-info"><span class="profile-role">MAHASISWA</span><h3>Imam Nasrullah</h3><p>NIM 24065039</p><small>Pendidikan Teknik Elektronika</small></div></article>
+    <article class="profile-card"><img src="assets/images/profiles/tiara.png" alt="Foto Tiara Asprisa Putri"><div class="profile-card-info"><span class="profile-role">MAHASISWA</span><h3>Sauqi Albi</h3><p>NIM 24065054</p><small>Pendidikan Teknik Elektronika</small></div></article>
+    <article class="profile-card"><img src="assets/images/profiles/sauqi.png" alt="Foto Sauqi Albi"><div class="profile-card-info"><span class="profile-role">MAHASISWA</span><h3>Tiara Asprisa Putri</h3><p>NIM 24065056</p><small>Pendidikan Teknik Elektronika</small></div></article>
+    <article class="profile-card"><img src="assets/images/profiles/syahrul.png" alt="Foto Syahrul Mulyanto"><div class="profile-card-info"><span class="profile-role">MAHASISWA</span><h3>Syahrul Mulyanto</h3><p>NIM 24065055</p><small>Pendidikan Teknik Elektronika</small></div></article>
+    <article class="profile-card"><img src="assets/images/profiles/iqbal.png" alt="Foto Muhammad Iqbal"><div class="profile-card-info"><span class="profile-role">MAHASISWA</span><h3>Muhammad Iqbal</h3><p>NIM 24065046</p><small>Pendidikan Teknik Elektronika</small></div></article>
   </div>
-  <div class="lesson-panel" id="lessonPanel" hidden><div class="lesson-top"><div><span class="tag" id="lessonTag">MODUL</span><h3 id="lessonTitle"></h3></div><button class="close-btn" id="closeLesson" aria-label="Tutup materi">×</button></div><div id="lessonContent" class="lesson-content"></div><div class="lesson-actions"><button class="btn secondary" id="speakLesson">▶ Dengarkan materi</button><button class="btn primary" id="completeLesson">Tandai selesai ✓</button></div></div>
 </section>
 
-<section id="simulasi" class="section dark-section">
+<section id="materi" data-page="materi" class="section content-section">
+  <div class="section-heading"><div><div class="eyebrow">01 / LEARNING MODULES</div><h2>Modul pembelajaran</h2><p>Pelajari konsep dasar, prinsip kerja, dan penerapan komponen elektronika.</p></div><span class="section-mark">03 MODUL</span></div>
+  <div class="module-grid">
+    <article class="module-card"><div class="module-art art-sensor"><img src="assets/images/modules/sensor-types.png" alt="Berbagai jenis sensor: aliran, gas, gaya, suhu, optik, tekanan, kelembapan, dan lainnya"><span>BERBAGAI JENIS SENSOR</span></div><div class="module-body"><span class="tag">MODUL 01 · INPUT</span><h3>Sensor</h3><p>Mengenal perangkat yang mendeteksi perubahan besaran fisik dan mengubahnya menjadi sinyal.</p><ul><li>Pengertian & klasifikasi sensor</li><li>Prinsip pantulan gelombang ultrasonik</li><li>Aplikasi pengukuran jarak</li></ul><button class="text-btn" data-open="sensor">Pelajari modul <b>→</b></button></div></article>
+    <article class="module-card"><div class="module-art art-trans"><img src="assets/images/modules/transducer-types.png" alt="Berbagai contoh perangkat transduser industri"><span>CONTOH TRANSDUSER</span></div><div class="module-body"><span class="tag">MODUL 02 · KONVERSI</span><h3>Transduser</h3><p>Memahami proses konversi energi atau besaran fisik menjadi bentuk sinyal lain.</p><ul><li>Transduser input dan output</li><li>Elemen sensitif gas MQ-2</li><li>Respons terhadap konsentrasi gas</li></ul><button class="text-btn" data-open="transduser">Pelajari modul <b>→</b></button></div></article>
+    <article class="module-card"><div class="module-art art-act"><img src="assets/images/modules/actuator-types.png" alt="Jenis aktuator elektrik, fluida, mekanis, termal, dan khusus"><span>JENIS AKTUATOR</span></div><div class="module-body"><span class="tag">MODUL 03 · OUTPUT</span><h3>Aktuator</h3><p>Mempelajari perangkat yang menghasilkan gerakan atau aksi berdasarkan sinyal kendali.</p><ul><li>Jenis dan fungsi aktuator</li><li>Motor servo dan sinyal PWM</li><li>Pengaturan posisi sudut</li></ul><button class="text-btn" data-open="aktuator">Pelajari modul <b>→</b></button></div></article>
+  </div>
+  <div class="lesson-panel" id="lessonPanel" hidden><div class="lesson-top"><div><span class="tag" id="lessonTag">MODUL</span><h3 id="lessonTitle"></h3></div><button class="close-btn" id="closeLesson" aria-label="Tutup materi">×</button></div><div id="lessonContent" class="lesson-content"></div><div class="lesson-actions"><button class="btn primary" id="completeLesson">Tandai selesai ✓</button></div></div>
+</section>
+
+<section id="simulasi" data-page="simulasi" class="section dark-section">
   <div class="section-heading"><div><div class="eyebrow">02 / INTERACTIVE LAB</div><h2>Elektronika 3D Studio</h2><p>Eksplorasi komponen dan simulasi rangkaian melalui aplikasi pembelajaran interaktif TA MP1.</p></div><span class="section-mark">3D STUDIO</span></div>
   <div class="embedded-app-card">
     <div class="embedded-app-head"><div><span class="tag">SIMULASI PENGGANTI</span><h3>TA MP1 · Bedah Komponen & Simulasi Rangkaian</h3><p>Aplikasi simulasi dijalankan langsung di dalam halaman E-LAB-ELEKTRONIKA.</p></div><a class="btn secondary" href="assets/simulations/TA%20MP1.html" target="_blank" rel="noopener">Buka layar penuh ↗</a></div>
@@ -59,16 +82,13 @@
   </div>
 </section>
 
-<section id="game" class="section dark-section game-section">
-  <div class="section-heading"><div><div class="eyebrow">03 / PLAY & LEARN</div><h2>UFO Lunar Racing</h2><p>Balapan 3D di permukaan Bulan dengan kuis elektronika, power-up, dan kontrol keyboard maupun layar sentuh.</p></div><span class="section-mark">3D GAME</span></div>
-  <div class="embedded-app-card game-card">
-    <div class="embedded-app-head"><div><span class="tag">GAME EDUKASI PENGGANTI</span><h3>LUNAR UFO RACER · Moon Championship</h3><p>Gunakan tombol Mulai Balapan di dalam game. Untuk pengalaman lebih luas, buka game di tab baru.</p></div><a class="btn secondary" href="assets/games/ufo_lunar_racing.html" target="_blank" rel="noopener">Buka game penuh ↗</a></div>
-    <iframe class="embedded-app-frame game-frame" src="assets/games/ufo_lunar_racing.html" title="UFO Lunar Racing 3D" loading="lazy" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>
-  </div>
+<section id="game" data-page="game" class="game-section">
+  <iframe class="game-full" src="assets/games/electro-bird-challenge.html" title="Electronics Bird Challenge" allow="autoplay; fullscreen" allowfullscreen></iframe>
+  <a class="game-pop" href="assets/games/electro-bird-challenge.html" target="_blank" rel="noopener" title="Buka game di tab baru" aria-label="Buka game di tab baru">⤢</a>
 </section>
 
-<section id="ar" class="section content-section">
-  <div class="section-heading"><div><div class="eyebrow">03 / AUGMENTED REALITY</div><h2>Komponen dalam AR</h2><p>Amati model 3D komponen melalui kamera atau gunakan mode 3D tanpa marker.</p></div><span class="section-mark">3D + AR</span></div>
+<section id="ar" data-page="ar" class="section content-section">
+  <div class="section-heading"><div><div class="eyebrow">04 / AUGMENTED REALITY</div><h2>Komponen dalam AR</h2><p>Amati model 3D komponen melalui kamera atau gunakan mode 3D tanpa marker.</p></div><span class="section-mark">3D + AR</span></div>
   <div class="ar-layout">
     <div class="ar-selector"><button class="ar-choice active" data-ar="hc"><span class="ar-icon">◉</span><span><b>HC-SR04</b><small>Sensor ultrasonik</small></span><span>→</span></button><button class="ar-choice" data-ar="mq"><span class="ar-icon">▦</span><span><b>MQ-2</b><small>Sensor gas</small></span><span>→</span></button><button class="ar-choice" data-ar="sg"><span class="ar-icon">⚙</span><span><b>SG90</b><small>Motor servo</small></span><span>→</span></button>
       <div class="ar-instructions"><b>Petunjuk AR</b><ol><li>Buka halaman ini di browser dengan izin kamera.</li><li>Tekan <b>Mulai AR</b>, lalu arahkan kamera ke marker Hiro.</li><li>Gerakkan perangkat untuk melihat model dari sudut berbeda.</li></ol><a href="assets/markers/hiro-marker-info.svg" target="_blank">Lihat referensi marker Hiro ↗</a><small>AR memerlukan HTTPS atau localhost dan koneksi internet untuk memuat pustaka. Izin kamera bergantung pada browser.</small></div>
@@ -87,26 +107,27 @@
   <div class="note-box"><b>Catatan kompatibilitas:</b> Jika kamera atau AR tidak didukung, gunakan penampil 3D di atas. Model 3D pada halaman ini adalah ilustrasi edukatif, bukan replika CAD berskala presisi.</div>
 </section>
 
-<section id="media" class="section dark-section">
-  <div class="section-heading"><div><div class="eyebrow">05 / MULTIMEDIA</div><h2>Video demonstrasi</h2><p>Tempatkan video demonstrasi praktikum untuk tiap kelompok komponen.</p></div><span class="section-mark">WATCH & LEARN</span></div>
+<section id="media" data-page="media" class="section dark-section">
+  <div class="section-heading"><div><div class="eyebrow">05 / MULTIMEDIA</div><h2>Video demonstrasi</h2><p>Pilih video demonstrasi sesuai komponen yang sedang dipelajari.</p></div><span class="section-mark">WATCH & LEARN</span></div>
   <div class="video-grid">
-    <article class="video-card"><div class="video-frame"><video controls preload="metadata" poster="assets/images/video-sensor.svg" id="videoSensor"><source src="assets/videos/sensor-demo.mp4" type="video/mp4">Browser tidak mendukung video.</video><span>01</span></div><h3>Demonstrasi Sensor</h3><p>Pengujian sensor ultrasonik HC-SR04.</p><small>Ganti file: assets/videos/sensor-demo.mp4</small></article>
-    <article class="video-card"><div class="video-frame"><video controls preload="metadata" poster="assets/images/video-transduser.svg" id="videoTrans"><source src="assets/videos/transduser-demo.mp4" type="video/mp4">Browser tidak mendukung video.</video><span>02</span></div><h3>Demonstrasi Transduser</h3><p>Respons modul sensor gas MQ-2.</p><small>Ganti file: assets/videos/transduser-demo.mp4</small></article>
-    <article class="video-card"><div class="video-frame"><video controls preload="metadata" poster="assets/images/video-aktuator.svg" id="videoAct"><source src="assets/videos/aktuator-demo.mp4" type="video/mp4">Browser tidak mendukung video.</video><span>03</span></div><h3>Demonstrasi Aktuator</h3><p>Kontrol posisi motor servo SG90.</p><small>Ganti file: assets/videos/aktuator-demo.mp4</small></article>
+    <article class="video-card"><div class="video-frame"><iframe src="https://www.youtube.com/embed/ww8Kh2abWYk" title="Video demonstrasi Sensor Ultrasonik HC-SR04" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><span>01</span></div><h3>Sensor Ultrasonik HC-SR04</h3><a class="video-link" href="https://youtube.com/shorts/ww8Kh2abWYk?si=QHx1Dw3J7QmhN63T" target="_blank" rel="noopener noreferrer">Buka video di YouTube ↗</a></article>
+    <article class="video-card"><div class="video-frame"><iframe src="https://www.youtube.com/embed/xfbMGstCWu8" title="Video demonstrasi Sensor Infrared HW-201" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><span>02</span></div><h3>Sensor Infrared HW-201</h3><a class="video-link" href="https://youtu.be/xfbMGstCWu8?si=P7uPe_pahx2khvcR" target="_blank" rel="noopener noreferrer">Buka video di YouTube ↗</a></article>
+    <article class="video-card"><div class="video-frame"><iframe src="https://www.youtube.com/embed/jgmU-k28cLM" title="Video demonstrasi Sensor Cahaya LDR GL5528" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><span>03</span></div><h3>Sensor Cahaya LDR GL5528</h3><a class="video-link" href="https://youtube.com/shorts/jgmU-k28cLM?si=qE5RwAzWLYsHI05j" target="_blank" rel="noopener noreferrer">Buka video di YouTube ↗</a></article>
+    <article class="video-card"><div class="video-frame"><iframe src="https://www.youtube.com/embed/G-LGhJLK9Vg" title="Video demonstrasi Transduser Piezo Baut" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><span>04</span></div><h3>Transduser Piezo Baut</h3><a class="video-link" href="https://youtu.be/G-LGhJLK9Vg?si=ExUPqtuPM5b8IcuH" target="_blank" rel="noopener noreferrer">Buka video di YouTube ↗</a></article>
+    <article class="video-card"><div class="video-frame"><iframe src="https://www.youtube.com/embed/IK3-Eq1dnzE" title="Video demonstrasi Thermistor NTC 103 (10 kΩ)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><span>05</span></div><h3>Thermistor NTC 103 (10 kΩ)</h3><a class="video-link" href="https://youtube.com/shorts/IK3-Eq1dnzE?si=soOBHSKsrRXk54o3" target="_blank" rel="noopener noreferrer">Buka video di YouTube ↗</a></article>
+    <article class="video-card"><div class="video-frame"><iframe src="https://www.youtube.com/embed/tjni3pc2VWU" title="Video demonstrasi Mikrofon Kondensor Elektret" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><span>06</span></div><h3>Mikrofon Kondensor Elektret</h3><a class="video-link" href="https://youtube.com/shorts/tjni3pc2VWU?si=ZzYvUvSGRGdJ6JWD" target="_blank" rel="noopener noreferrer">Buka video di YouTube ↗</a></article>
+    <article class="video-card"><div class="video-frame"><iframe src="https://www.youtube.com/embed/JXjyGpnJBt4" title="Video demonstrasi Motor Servo SG90" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><span>07</span></div><h3>Motor Servo SG90</h3><a class="video-link" href="https://youtube.com/shorts/JXjyGpnJBt4?si=dGbWqW7NzesjsaZO" target="_blank" rel="noopener noreferrer">Buka video di YouTube ↗</a></article>
+    <article class="video-card"><div class="video-frame"><iframe src="https://www.youtube.com/embed/VPIqNglEL_4" title="Video demonstrasi Modul Relay 5V Tongling JGQ-3FF" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><span>08</span></div><h3>Modul Relay 5V Tongling JGQ-3FF</h3><a class="video-link" href="https://youtu.be/VPIqNglEL_4?si=s-oJoAUncwo2xjIs" target="_blank" rel="noopener noreferrer">Buka video di YouTube ↗</a></article>
+    <article class="video-card"><div class="video-frame"><iframe src="https://www.youtube.com/embed/xEdo7fyMIew" title="Video demonstrasi Buzzer Piezo 5V" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><span>09</span></div><h3>Buzzer Piezo 5V</h3><a class="video-link" href="https://youtube.com/shorts/xEdo7fyMIew?si=MIHC7BPs3SIKxMhh" target="_blank" rel="noopener noreferrer">Buka video di YouTube ↗</a></article>
   </div>
-  <p class="video-note">Video demo belum disertakan karena file demonstrasi spesifik perlu direkam atau dipilih oleh pengajar. Sediakan video MP4 dengan nama file di atas atau ubah URL <code>source</code> pada index.html.</p>
 </section>
 
-<section id="kuis" class="section content-section">
+<section id="kuis" data-page="kuis" class="section content-section">
   <div class="section-heading"><div><div class="eyebrow">06 / KNOWLEDGE CHECK</div><h2>Evaluasi pemahaman</h2><p>Jawab 10 pertanyaan untuk mengukur pemahaman materi.</p></div><span class="section-mark">10 SOAL</span></div>
   <div class="quiz-wrap"><div class="quiz-top"><div><span class="tag">KUIS INTERAKTIF</span><h3 id="quizCounter">Pertanyaan 1 dari 10</h3></div><div class="quiz-progress"><span id="quizProgress"></span></div></div><div id="quizQuestion" class="quiz-question"></div><div id="quizOptions" class="quiz-options"></div><div id="quizFeedback" class="quiz-feedback" hidden></div><div class="quiz-controls"><button id="quizNext" class="btn primary" disabled>Berikutnya →</button><button id="quizRestart" class="btn secondary" hidden>Ulangi kuis</button></div><div id="quizResult" class="quiz-result" hidden></div></div>
 </section>
 
-<section id="petunjuk" class="section guide-section">
-  <div class="section-heading"><div><div class="eyebrow">07 / USER GUIDE</div><h2>Petunjuk penggunaan</h2><p>Ikuti alur belajar agar seluruh fitur dapat digunakan dengan optimal.</p></div></div>
-  <div class="guide-grid"><div class="guide-item"><b>01</b><h3>Pelajari materi</h3><p>Pilih salah satu modul Sensor, Transduser, atau Aktuator. Gunakan tombol narasi untuk mendengarkan penjelasan melalui fitur text-to-speech browser.</p></div><div class="guide-item"><b>02</b><h3>Jalankan simulasi</h3><p>Jalankan Elektronika 3D Studio (TA MP1) pada bagian Simulasi. Gunakan kontrol yang tersedia di dalam aplikasi untuk mengeksplorasi komponen dan rangkaian.</p></div><div class="guide-item"><b>03</b><h3>Jelajahi AR</h3><p>Izinkan akses kamera, arahkan ke marker Hiro. Bila AR gagal, tetap gunakan penampil model 3D interaktif tanpa kamera.</p></div><div class="guide-item"><b>04</b><h3>Kerjakan evaluasi</h3><p>Jawab seluruh pertanyaan. Setelah selesai, nilai dan pembahasan setiap jawaban akan ditampilkan.</p></div></div>
-  <div class="technical-note"><b>Menjalankan website:</b> Buka folder proyek di VS Code, pasang ekstensi Live Server, klik kanan <code>index.html</code> → <b>Open with Live Server</b>. AR/kamera memerlukan localhost atau HTTPS. Beberapa CDN membutuhkan koneksi internet.</div>
-</section>
+
 </main>
 <footer><a class="brand" href="#home"><span class="brand-icon">⌁</span><span>E-LAB <b>ELEKTRONIKA</b></span></a><p>Media Pembelajaran Berbasis Komputer · Pendidikan Teknik Elektronika</p><span>© 2026 · Virtual Electronics Laboratory</span></footer>
 <script src="js/app.js"></script><script src="js/ar.js"></script><script src="js/quiz.js"></script>
