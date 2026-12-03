@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Electronics Bird Challenge · E-LAB Elektronika</title>
+<style>
+/* Semua gaya di-scope ke #ebc. Variabel warna memakai nama yang sama dengan kuis sebelumnya agar tema website konsisten. */
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0}
+#ebc{--bg:#071a2f;--card:#0d2945;--ink:#e8f4fa;--mute:#9db4c6;--line:#23455e;--acc:#22d3ee;--acc2:#ffb020;--ok:#34d399;--bad:#ff7a85;--okbg:#0f3a3a;--badbg:#3d1f2b;--r:14px;font-family:"DM Sans","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--ink);background:radial-gradient(700px 380px at 90% -5%,#14507a66,transparent 65%),radial-gradient(600px 360px at 0 105%,#4a2a9a40,transparent 65%),var(--bg);min-height:100vh;padding:14px;box-sizing:border-box;line-height:1.5}
+#ebc *{box-sizing:border-box}
+#ebc .wrap{max-width:860px;margin:0 auto}
+#ebc h1,#ebc h2{margin:0 0 8px;line-height:1.2}
+#ebc h1{font-size:clamp(1.8rem,7vw,2.6rem);background:linear-gradient(90deg,#67e8f9,#ffb020);-webkit-background-clip:text;background-clip:text;color:transparent}
+#ebc p{margin:0 0 12px}
+#ebc .card{background:linear-gradient(160deg,#0f3050,#0b2340);box-shadow:0 14px 40px #00000040;border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:12px}
+#ebc .mute{color:var(--mute);font-size:.92rem}
+#ebc .btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 22px;cursor:pointer;background:linear-gradient(135deg,#22d3ee,#0ea5b7);color:#03242f;box-shadow:0 8px 20px #22d3ee30;transition:transform .12s,filter .12s}
+#ebc .btn:hover{filter:brightness(1.08)}#ebc .btn:active{transform:scale(.97)}
+#ebc .btn.ghost{background:#ffffff0d;color:var(--ink);border:1px solid #ffffff2b;box-shadow:none}
+#ebc .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#ebc .hud{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#ebc .pill{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:3px 12px;font-size:.9rem;font-weight:600}
+#ebc .pill.hot{border-color:var(--acc2);color:var(--acc2)}
+#ebc .bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:10px}
+#ebc .bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+#ebc .q{padding:12px 16px}
+#ebc .inp{font:inherit;width:100%;max-width:280px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin:4px 0 14px;display:block}
+#ebc .pick{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+#ebc .pk{font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:6px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.85rem;font-weight:600}
+#ebc .pk.on{border-color:var(--acc);background:var(--okbg)}
+#ebc .pk canvas{width:64px;height:64px;aspect-ratio:auto;border:0;border-radius:0;background:transparent;cursor:pointer}
+#ebc .bar.t i{background:var(--acc2);transition:none}#ebc .bar.t.low i{background:var(--bad)}
+#ebc .q b{display:block;font-size:1.05rem}
+#ebc canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:var(--r);border:1px solid var(--line);touch-action:none;cursor:grab;background:#bfeaff}
+#ebc .lg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-top:10px}
+#ebc .lg div{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.93rem}
+#ebc .lg b{flex:none;width:26px;height:26px;border-radius:7px;background:#1fa66a;color:#fff;display:grid;place-items:center}
+#ebc .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+#ebc .stats div{border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+#ebc .stats b{display:block;font-size:1.3rem}
+#ebc .big{font-size:clamp(2.4rem,11vw,3.6rem);font-weight:800;color:var(--acc);line-height:1}
+#ebc .fb{border-radius:12px;padding:12px 14px;margin:0 0 12px}
+#ebc .fb.ok{background:var(--okbg);border:1px solid var(--ok)}
+#ebc .fb.bad{background:var(--badbg);border:1px solid var(--bad)}
+#ebc ol{padding-left:20px;margin:0 0 12px}#ebc li{margin-bottom:6px}
+#ebc button:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+#ebc [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="ebc"><div class="wrap">
+<div id="ebc-scr"></div>
+<div id="ebc-game" hidden>
+<div class="hud" id="ebc-hud"></div>
+<div class="bar"><i id="ebc-pg"></i></div>
+<div class="bar t" id="ebc-tb"><i id="ebc-ti" style="width:100%"></i></div>
+<div class="card q" id="ebc-q"></div>
+<canvas id="ebc-cv" aria-label="Arena ketapel: tarik burung lalu lepas untuk menembak peti jawaban"></canvas>
+<div class="lg" id="ebc-lg"></div>
+</div>
+</div></div>
+<script>
+(function(){
+"use strict";
+var W=800,H=450,GY=410,AX=140,AY=310,G=700,MAXP=90,LIVES=3,SHOTS=3,TIME=10,BTIME=15,MSHOTS=4; /* TIME = detik per soal, BTIME = detik per soal bos */
+var MS=["Sensor Ultrasonik","Sensor Infrared HW-201","LDR GL5528","Piezo Baut","Thermistor NTC 103","Servo SG90","Relay 5V JGQ-3FF","Buzzer Piezo 5V"];
+/* o[0] = jawaban benar. Urutan peti diacak setiap level. */
+var Q=[
+{q:"Pin ECHO sensor ultrasonik (mis. HC-SR04) HIGH selama 1160 µs. Jika kecepatan suara 343 m/s, jarak benda ≈ …",o:["±20 cm","±10 cm","±40 cm","±80 cm"],e:"Kecepatan suara 0,0343 cm/µs. Jarak = (1160 × 0,0343) / 2 ≈ 19,9 cm. Dibagi 2 karena waktu mencakup perjalanan pergi dan pulang pantulan gelombang ultrasonik (±40 kHz)."},
+{q:"Pada modul infrared HW-201 umumnya, bagaimana kondisi pin OUT saat ada penghalang di depan sensor?",o:["LOW (aktif rendah)","HIGH (aktif tinggi)","Mengambang (floating)","Analog proporsional jarak"],e:"LED infrared memancarkan cahaya, fotodioda menangkap pantulannya, dan komparator menghasilkan output digital. Saat penghalang terdeteksi, OUT umumnya LOW. Jarak deteksi diatur dengan potensiometer."},
+{q:"Saat cahaya yang mengenai LDR GL5528 makin terang, resistansinya …",o:["Menurun","Meningkat","Tetap","Berubah jadi sumber tegangan"],e:"LDR adalah resistor peka cahaya. Cahaya membebaskan lebih banyak pembawa muatan di bahan semikonduktor sehingga resistansi turun. Gelap bisa mencapai orde MΩ. Untuk dibaca ADC, LDR dipasang sebagai pembagi tegangan."},
+{q:"Transduser piezo baut menghasilkan tegangan listrik ketika …",o:["Ditekan atau bergetar","Disinari cahaya","Dipanaskan","Didekati magnet"],e:"Bahan piezoelektrik membangkitkan muatan saat mengalami tekanan atau getaran mekanis (efek piezoelektrik), sehingga cocok sebagai sensor ketukan. Lonjakannya bisa melebihi 5 V, jadi input perlu diproteksi, misalnya dengan resistor paralel."},
+{q:"NTC 103 (10 kΩ pada 25 °C) dipasang pembagi tegangan 5 V dengan resistor tetap 10 kΩ. Tegangan titik tengah pada 25 °C ≈ …",o:["2,5 V","1,0 V","5,0 V","0 V"],e:"Pada 25 °C resistansi NTC sama dengan resistor tetap (10 kΩ), jadi tegangan terbagi dua: 5 V × 10k/(10k+10k) = 2,5 V. NTC (Negative Temperature Coefficient) resistansinya turun saat suhu naik."},
+{q:"Servo SG90 dikendalikan dengan sinyal …",o:["PWM periode 20 ms, pulsa 1–2 ms","Tegangan analog 0–5 V","Serial 9600 baud","Gelombang 40 kHz"],e:"Servo membaca lebar pulsa pada sinyal berperiode 20 ms (50 Hz): sekitar 1 ms ke satu ujung, 1,5 ms ke tengah, 2 ms ke ujung lain. Kabel: cokelat GND, merah VCC (±4,8–6 V), oranye sinyal."},
+{q:"Pada modul relay, saat koil tidak diberi arus, terminal COM terhubung ke …",o:["NC (Normally Closed)","NO (Normally Open)","VCC koil","GND koil"],e:"NC tertutup terhadap COM saat relay mati. NO baru tersambung ke COM saat koil teraktivasi. Koil menarik arus cukup besar, sehingga modul memakai transistor driver dan dioda flyback, bukan pin I/O langsung."},
+{q:"Apa beda utama buzzer aktif dan buzzer pasif?",o:["Aktif punya osilator internal, pasif butuh sinyal frekuensi dari luar","Pasif punya osilator internal, aktif butuh sinyal frekuensi dari luar","Aktif hanya bekerja pada 12 V","Pasif tidak butuh listrik"],e:"Buzzer aktif cukup diberi tegangan DC dan membunyikan satu nada tetap. Buzzer pasif perlu sinyal berfrekuensi (mis. tone() di Arduino) sehingga nadanya bisa diubah. Suara dihasilkan diafragma piezo yang bergetar."}
+];
+var LAY=[{h:[0,50,10,60],w:90},{h:[40,0,60,20],w:110},{h:[10,70,30,0],w:130},{h:[60,20,0,80],w:150},{h:[0,50,90,30],w:170},{h:[80,10,50,0],w:190},{h:[30,90,0,60],w:210},{h:[70,0,100,40],w:230}];
+var $=function(i){return document.getElementById(i)},scr=$("ebc-scr"),game=$("ebc-game"),cv=$("ebc-cv"),ctx=cv.getContext("2d");
+var K=Math.min(2,window.devicePixelRatio||1);cv.width=W*K;cv.height=H*K;
+var S={mode:"idle",crates:[],walls:[],woods:[],mons:[],sid:0,mshots:4,parts:[],t:0,lv:0,score:0,lives:LIVES,b:{x:AX,y:AY,r:14}},sound=true,AC=null,drag=false;
+/* ===== suara ===== */
+function tone(f,d,t,f2,v){if(!sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();var o=AC.createOscillator(),g=AC.createGain();o.type=t||"sine";o.frequency.setValueAtTime(f,AC.currentTime);if(f2)o.frequency.linearRampToValueAtTime(f2,AC.currentTime+d);g.gain.value=v||.06;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+function noise(d,v,f){if(!sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();var n=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0),i;for(i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);var s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;fl.type="bandpass";fl.frequency.value=f;g.gain.value=v;s.connect(fl);fl.connect(g);g.connect(AC.destination);s.start()}catch(e){}}
+function seq(a){a.forEach(function(x){setTimeout(function(){tone(x[0],x[1],x[2],x[3])},x[4])})}
+function sfx(k){
+if(k==="grab")tone(900,.09,"sine",1350);
+else if(k==="launch"){tone(250,.3,"triangle",1000);noise(.35,.12,1600);setTimeout(function(){tone(1100,.1,"sine",1500)},120)}
+else if(k==="ok"){noise(.18,.3,800);seq([[660,.12,"triangle",0,60],[880,.12,"triangle",0,170],[1320,.25,"triangle",0,280]])}
+else if(k==="bad"){noise(.18,.3,800);seq([[300,.25,"sawtooth",200,80],[220,.45,"sawtooth",110,320]])}
+else if(k==="boing")tone(420,.14,"sine",200);
+else if(k==="beep")tone(880,.05,"square");
+else if(k==="win")seq([[523,.18,"triangle",0,0],[659,.18,"triangle",0,150],[784,.18,"triangle",0,300],[1047,.5,"triangle",0,450],[784,.15,"triangle",0,700],[1047,.6,"triangle",0,850]]);
+else if(k==="over")seq([[392,.35,"sawtooth",360,0],[349,.35,"sawtooth",320,380],[311,.35,"sawtooth",280,760],[233,.7,"sawtooth",150,1140]]);
+else if(k==="boss")seq([[110,.4,"sawtooth",70,0],[90,.5,"sawtooth",55,300]]);else tone(440,.06)}
+function getBest(){try{return+localStorage.getItem("ebc-best")||0}catch(e){return 0}}
+function setBest(v){try{localStorage.setItem("ebc-best",v)}catch(e){}}
+/* ===== MONSTER sebelum pertanyaan ===== */
+var MON=[{n:"Kelelawar Echo",c:"#8b5cf6",d:"#3b1f8f"},{n:"Mata Inframerah",c:"#ef4444",d:"#7f1d1d"},{n:"Bayangan LDR",c:"#475569",d:"#1e293b"},{n:"Batu Getar",c:"#a8a29e",d:"#57534e"},{n:"Api Termistor",c:"#fb923c",d:"#9a3412"},{n:"Robot Servo",c:"#64748b",d:"#1e293b"},{n:"Klik Relay",c:"#22c55e",d:"#14532d"},{n:"Si Bising Buzzer",c:"#eab308",d:"#854d0e"}];
+var MHP=[1,1,2,2,2,3,3,3];
+function mkMons(){var k=S.lv,hp=MHP[k],a=[{k:k,s:1,x:660,y:GY-(50+(k%4)*18)-36,hp:hp,max:hp,state:"idle",vx:0,vy:0,rot:0,spin:0,flash:0,lh:-1}],n=Math.min(3,1+Math.floor(k/3)),xs=[600,550,420],ks=[(k+1)%8,(k+3)%8,(k+5)%8];
+for(var i=0;i<n;i++){var sc=.62,ph=40+i*25;a.push({k:ks[i],s:sc,x:xs[i],y:GY-ph-36*sc,hp:1,max:1,state:"idle",vx:0,vy:0,rot:0,spin:0,flash:0,lh:-1})}return a}
+/* ===== rintangan kayu ===== */
+function mkWoods(){var k=S.lv,B=S.B,a=[],post=function(x,h){return{x:x-8,y:GY-h,w:16,h:h,hp:2,max:2,cd:0,dead:false,t:"post"}};
+a.push(post(B?370:380,70+(k%4)*20));
+if(k>=1||B)a.push(post(B?445:494,50+((k+1)%3)*28));
+if(k>=3||B)a.push({x:B?440:420,y:GY-255,w:80,h:16,hp:3,max:3,cd:0,dead:false,t:"beam"});
+return a}
+function drawWood(w){if(w.dead)return;var dmg=w.hp<w.max;ctx.save();
+if(w.t==="beam"){ctx.strokeStyle="#6b4a2a";ctx.lineWidth=3;[w.x+12,w.x+w.w-12].forEach(function(x){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,w.y);ctx.stroke()})}
+rr(w.x,w.y,w.w,w.h,3);ctx.fillStyle=dmg?"#a06f3e":"#c18a4f";ctx.fill();ctx.strokeStyle="#5a3a1a";ctx.lineWidth=2;ctx.stroke();
+rr(w.x,w.y,w.w,w.h,3);ctx.save();ctx.clip();ctx.strokeStyle="rgba(90,58,26,.45)";ctx.lineWidth=1.2;
+if(w.t==="post"){for(var y=w.y+10;y<w.y+w.h;y+=14){ctx.beginPath();ctx.moveTo(w.x+2,y);ctx.quadraticCurveTo(w.x+w.w/2,y-4,w.x+w.w-2,y);ctx.stroke()}}
+else{for(var x=w.x+10;x<w.x+w.w;x+=14){ctx.beginPath();ctx.moveTo(x,w.y+2);ctx.quadraticCurveTo(x+4,w.y+w.h/2,x,w.y+w.h-2);ctx.stroke()}}
+if(dmg){ctx.strokeStyle="#3b2410";ctx.lineWidth=2;ctx.beginPath();var cx=w.x+w.w/2,cy=w.y+w.h/2;ctx.moveTo(cx-8,cy-10);ctx.lineTo(cx+3,cy-2);ctx.lineTo(cx-4,cy+6);ctx.lineTo(cx+7,cy+14);ctx.stroke()}
+ctx.restore();ctx.restore()}
+function mkCrates(){var L=S.L,B=S.B;S.crates=S.opts.map(function(o,i){var h=30+L.h[i];return{x:(B?410:450)+i*(B?70:88),y:GY-h-32,o:o,L:"ABCD"[i],state:"idle",vx:0,vy:0,rot:0,spin:0,mark:null}})}
+function openQuiz(){S.phase="quiz";S.mons=[];S.shots=SHOTS;S.hit=null;S.time=S.tmax;S.timeUp=false;S.sec=null;S.score+=100;S.banner=2.2;mkCrates();resetBird();qpanel();hud();tick();sfx("ok")}
+function monsterFail(){S.mode="modal";S.lives--;S.score=Math.max(0,S.score-50);S.boostNext=S.boost;sfx("bad");hud();var over=S.lives<=0;
+setTimeout(function(){view('<div class="card"><h2>👾 Monster belum kalah</h2><div class="fb bad"><b>Tembakan habis. Nyawa −1, skor −50</b></div><p>'+(over?"Nyawa habis.":"Coba lagi: perbaiki bidikanmu, atau tunggu Mode Super untuk tembakan lebih kuat.")+'</p><button class="btn" id="n">'+(over?"Lanjut":"Coba lagi")+'</button></div>');bind("n",function(){sfx();if(over)gameOver();else level()})},300)}
+function drawMon(m){var k=m.k,M=MON[k],sc=m.s||1;
+if(m.state==="idle"){ctx.fillStyle="#cbd5e1";ctx.fillRect(m.x-24*sc,m.y+36*sc,48*sc,GY-m.y-36*sc);ctx.fillStyle="#94a3b8";ctx.fillRect(m.x-24*sc,m.y+36*sc,6*sc,GY-m.y-36*sc)}
+ctx.save();ctx.translate(m.x,m.y+(m.state==="idle"?Math.sin(S.t*3)*2:0));ctx.rotate(m.rot);ctx.scale(sc,sc);ctx.lineJoin="round";ctx.lineCap="round";
+ctx.fillStyle=M.d;ctx.strokeStyle=M.d;ctx.lineWidth=3;
+if(k===0){[-1,1].forEach(function(sx){ctx.save();ctx.scale(sx,1);ctx.beginPath();ctx.moveTo(34,-6);ctx.lineTo(64,-30);ctx.lineTo(56,0);ctx.lineTo(64,22);ctx.lineTo(34,14);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(18,-34);ctx.lineTo(22,-54);ctx.lineTo(30,-30);ctx.closePath();ctx.fill();ctx.restore()})}
+else if(k===1){ctx.strokeStyle="#f87171";for(var i=0;i<8;i++){var a=i*.785+S.t;ctx.beginPath();ctx.moveTo(Math.cos(a)*46,Math.sin(a)*46);ctx.lineTo(Math.cos(a)*56,Math.sin(a)*56);ctx.stroke()}}
+else if(k===2){ctx.beginPath();ctx.moveTo(0,-36);ctx.lineTo(0,-50);ctx.stroke();ctx.beginPath();ctx.arc(0,-57,8,0,6.28);ctx.fillStyle="#94a3b8";ctx.fill();ctx.stroke()}
+else if(k===3){ctx.beginPath();ctx.moveTo(-4,-36);ctx.lineTo(-12,-56);ctx.lineTo(-2,-50);ctx.lineTo(-6,-68);ctx.lineTo(12,-46);ctx.lineTo(2,-52);ctx.lineTo(6,-36);ctx.closePath();ctx.fillStyle="#ffd23f";ctx.fill();ctx.strokeStyle="#a16207";ctx.stroke()}
+else if(k===4){[-18,0,18].forEach(function(dx,i){ctx.beginPath();ctx.moveTo(dx-10,-32);ctx.lineTo(dx,-58-Math.sin(S.t*8+i)*5);ctx.lineTo(dx+10,-32);ctx.closePath();ctx.fillStyle=i===1?"#ffd23f":"#ff6a00";ctx.fill()})}
+else if(k===5){ctx.beginPath();ctx.arc(-46,10,14,0,6.28);ctx.fillStyle="#94a3b8";ctx.fill();ctx.stroke();ctx.save();ctx.translate(-46,10);ctx.rotate(S.t);for(var g=0;g<6;g++){ctx.rotate(1.047);ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(20,0);ctx.lineWidth=5;ctx.stroke()}ctx.restore();ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,-36);ctx.lineTo(10,-54);ctx.stroke()}
+else if(k===6){rr(-5,-58,10,24,3);ctx.fillStyle="#ef4444";ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(0,-60,9,0,6.28);ctx.fill();ctx.stroke()}
+else{ctx.strokeStyle="#f59e0b";ctx.lineWidth=3.5;[48,58,68].forEach(function(r){ctx.beginPath();ctx.arc(0,0,r,-.6,.6);ctx.stroke()})}
+rr(-36,-36,72,72,24);ctx.fillStyle=M.c;ctx.fill();ctx.strokeStyle=M.d;ctx.lineWidth=3;ctx.stroke();
+if(m.flash>0){ctx.globalAlpha=.6;rr(-36,-36,72,72,24);ctx.fillStyle="#fff";ctx.fill();ctx.globalAlpha=1}
+[-14,14].forEach(function(ex){ctx.beginPath();ctx.arc(ex,-8,9,0,6.28);ctx.fillStyle="#fff";ctx.fill();ctx.strokeStyle="#111";ctx.lineWidth=1.5;ctx.stroke();ctx.beginPath();ctx.arc(ex-2,-7,4,0,6.28);ctx.fillStyle=m.state==="dead"?"#555":"#e11d48";ctx.fill()});
+ctx.strokeStyle="#111";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-26,-24);ctx.lineTo(-6,-15);ctx.moveTo(26,-24);ctx.lineTo(6,-15);ctx.stroke();
+rr(-16,12,32,14,4);ctx.fillStyle="#111";ctx.fill();ctx.beginPath();ctx.moveTo(-16,12);for(var q=1;q<=4;q++)ctx.lineTo(-16+q*8,12+(q%2?8:0));ctx.lineTo(16,12);ctx.closePath();ctx.fillStyle="#fff";ctx.fill();
+ctx.restore();
+if(m.state==="idle"){var tw=m.max*24,x0=m.x-tw/2;for(var j=0;j<m.max;j++){rr(x0+j*24+1,m.y-82*sc,22,8,4);ctx.fillStyle=j<m.hp?"#ef4444":"#475569";ctx.fill()}}}
+/* ===== BOS: Raja Korsleting ===== */
+var BL={h:[40,0,70,20],w:160};
+var BQ=[
+{q:"Sensor ultrasonik membaca jarak kain tebal atau spons dengan hasil tidak stabil. Penyebab paling mungkin?",o:["Permukaan lunak menyerap gelombang suara sehingga pantulannya lemah","Kain memancarkan gelombang ultrasonik sendiri","Kain mengubah frekuensi sensor menjadi 40 MHz","Sensor hanya bisa mengukur benda logam"],e:"Sensor ultrasonik bergantung pada pantulan gelombang suara. Bahan lunak seperti kain, spons, atau permukaan miring menyerap atau membelokkan gelombang sehingga echo lemah atau hilang dan bacaan jadi tidak stabil."},
+{q:"LDR GL5528 dipasang di sisi 5 V dan resistor tetap 10 kΩ di sisi GND; output diambil dari titik tengah. Saat ruangan makin terang, tegangan output …",o:["Naik","Turun","Tetap","Menjadi negatif"],e:"Saat terang, resistansi LDR turun sehingga porsi tegangan pada resistor tetap (ke GND) membesar. Vout = 5 V × Rtetap / (RLDR + Rtetap), jadi tegangan output naik."},
+{q:"Servo SG90 bergetar dan mikrokontroler sering reset saat servo bergerak. Solusi yang paling tepat?",o:["Beri catu 5 V terpisah dan sambungkan GND bersama","Sambungkan sinyal servo ke 12 V","Ganti kabel sinyal dengan resistor 1 MΩ","Putus kabel GND servo"],e:"Servo menarik arus lonjakan saat bergerak sehingga tegangan papan mikrokontroler bisa jatuh. Gunakan catu 5 V terpisah dan satukan GND agar sinyal punya acuan yang sama."},
+{q:"Beban ingin menyala hanya saat koil relay diaktifkan. Kabel beban dipasang ke terminal …",o:["COM dan NO","COM dan NC","NO dan NC","VCC dan GND koil"],e:"NO (Normally Open) tersambung ke COM hanya saat relay aktif. Beban bertegangan jaringan berbahaya, jadi pengerjaannya harus dengan pengawasan dan isolasi yang benar."},
+{q:"Mengapa suhu dari NTC 103 dihitung dengan persamaan Beta atau Steinhart-Hart, bukan garis lurus?",o:["Hubungan resistansi dan suhu NTC nonlinier (mendekati eksponensial)","Resistansi NTC tidak pernah berubah","NTC hanya mengukur suhu 25 °C","Garis lurus hanya berlaku untuk tegangan AC"],e:"Resistansi NTC turun secara nonlinier terhadap suhu. Persamaan Beta atau Steinhart-Hart memodelkan kurva itu sehingga konversi resistansi ke suhu lebih akurat."},
+{q:"Sensor HW-201 sering salah mendeteksi di bawah sinar matahari langsung. Penyebab paling mungkin?",o:["Sinar matahari mengandung infrared yang mengganggu fotodioda","Matahari mematikan LED infrared","Sinar matahari menaikkan resistansi koil","HW-201 hanya bekerja dengan gelombang suara"],e:"Sinar matahari mengandung banyak radiasi infrared yang dapat membanjiri fotodioda penerima sehingga sensor mengira ada pantulan. Hindari cahaya langsung atau beri penghalang."},
+{q:"Buzzer piezo pasif disambung ke 5 V DC tanpa sinyal frekuensi. Hasilnya?",o:["Hanya berbunyi “tek” singkat atau diam","Berbunyi nada tinggi terus-menerus","Berubah menjadi buzzer aktif","Resistansinya jadi nol"],e:"Buzzer pasif tidak punya osilator internal. Tegangan DC konstan hanya menggerakkan diafragma sekali. Beri sinyal bergelombang (mis. tone() di Arduino) agar berbunyi terus."},
+{q:"Piezo baut diketuk dan menghasilkan lonjakan tegangan singkat. Cara membacanya yang tepat?",o:["Pin analog dengan resistor paralel sebagai proteksi","Pin PWM sebagai output","Langsung ke pin 5 V","Ke pin RESET"],e:"Piezo menghasilkan pulsa tegangan singkat yang bisa melebihi 5 V. Baca dengan pin analog dan beri resistor paralel (sekitar 1 MΩ) agar muatan terbuang dan input terlindungi."}];
+function bossQ(){if(!S.bq||!S.bq.length)S.bq=shuffle(BQ);return S.bq.pop()}
+function bossIntro(){S.lv=8;S.bhp=100;S.bd=100;S.bq=null;sfx("boss");
+view('<div class="card"><h2>👾 Bos: Raja Korsleting</h2><p>Raja Korsleting menghalangi jalan menuju rangkaian utama! Peti jawaban berada di depannya.</p><ol><li>Jawaban benar: HP bos berkurang <b>20%</b>.</li><li>Jawaban salah: nyawa −1, skor −50, dan bos pulih <b>10%</b>.</li><li>Soal bos lebih sulit, waktunya <b>'+BTIME+' detik</b> per soal.</li></ol><button class="btn" id="n">Lawan bos!</button></div>');
+bind("n",function(){sfx();level()})}
+function boss(){var hurt=S.bflash>0&&S.hit&&S.hit.o.c,x=700+(hurt?Math.sin(S.t*70)*5:0);
+S.bd=S.bd==null?S.bhp:S.bd+(S.bhp-S.bd)*.08;
+ctx.save();ctx.translate(x,GY);ctx.lineJoin="round";ctx.lineCap="round";
+ctx.fillStyle="rgba(0,0,0,.18)";ctx.beginPath();ctx.ellipse(0,0,86,10,0,0,6.28);ctx.fill();
+ctx.strokeStyle="#475569";ctx.lineWidth=14;ctx.beginPath();ctx.moveTo(-72,-120);ctx.lineTo(-96,-80+Math.sin(S.t*3)*6);ctx.moveTo(72,-120);ctx.lineTo(96,-84-Math.sin(S.t*3)*6);ctx.stroke();
+ctx.strokeStyle="#1e293b";ctx.lineWidth=4;ctx.fillStyle="#3b4a5c";rr(-72,-200,144,196,22);ctx.fill();ctx.stroke();
+ctx.beginPath();ctx.moveTo(-44,-200);ctx.lineTo(-52,-232);ctx.lineTo(-24,-214);ctx.lineTo(0,-240);ctx.lineTo(24,-214);ctx.lineTo(52,-232);ctx.lineTo(44,-200);ctx.closePath();ctx.fillStyle="#fbbf24";ctx.fill();ctx.strokeStyle="#a16207";ctx.stroke();
+var j=Math.sin(S.t*14)*5;ctx.strokeStyle="#ffd23f";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-8,-244);ctx.lineTo(-2+j,-254);ctx.lineTo(4,-248);ctx.lineTo(10-j,-260);ctx.stroke();
+ctx.save();rr(-50,-80,100,34,6);ctx.fillStyle="#fbbf24";ctx.fill();ctx.clip();ctx.fillStyle="#1e293b";for(var i=-60;i<60;i+=26){ctx.beginPath();ctx.moveTo(i,-80);ctx.lineTo(i+13,-80);ctx.lineTo(i-3,-46);ctx.lineTo(i-16,-46);ctx.closePath();ctx.fill()}ctx.restore();
+[-28,28].forEach(function(ex){ctx.beginPath();ctx.arc(ex,-150,17,0,6.28);ctx.fillStyle=hurt?"#fff":"#ff3b3b";ctx.fill();ctx.strokeStyle="#1e293b";ctx.lineWidth=3;ctx.stroke();ctx.beginPath();ctx.arc(ex-4,-150,6,0,6.28);ctx.fillStyle="#111";ctx.fill()});
+ctx.strokeStyle="#111";ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-50,-180);ctx.lineTo(-12,-163);ctx.moveTo(50,-180);ctx.lineTo(12,-163);ctx.stroke();
+rr(-34,-124,68,24,5);ctx.fillStyle="#111";ctx.fill();ctx.beginPath();ctx.moveTo(-34,-124);for(var k=1;k<=6;k++)ctx.lineTo(-34+k*11.3,-124+(k%2?10:0));ctx.lineTo(34,-124);ctx.closePath();ctx.fillStyle="#fff";ctx.fill();
+if(hurt){ctx.globalAlpha=.5;rr(-72,-200,144,196,22);ctx.fillStyle="#fff";ctx.fill();ctx.globalAlpha=1}
+ctx.restore();
+var hp=Math.max(0,S.bd);ctx.fillStyle="#1e293b";rr(620,GY-290,160,14,7);ctx.fill();
+if(hp>4){ctx.fillStyle=hp>50?"#22c55e":hp>25?"#f59e0b":"#ef4444";rr(622,GY-288,156*hp/100,10,5);ctx.fill()}
+ctx.font="bold 13px 'Segoe UI',sans-serif";ctx.textAlign="center";ctx.textBaseline="alphabetic";ctx.lineWidth=3;ctx.strokeStyle="rgba(0,0,0,.55)";ctx.strokeText("Raja Korsleting",700,GY-296);ctx.fillStyle="#fff";ctx.fillText("Raja Korsleting",700,GY-296)}
+/* ===== karakter, nama, musik ===== */
+var CH=[
+{n:"",b:"#ef4b36",d:"#7a160c",f:"#ffd9b5",a:"bolt"},
+{n:"",b:"#3fae4b",d:"#14591c",f:"#e6f6c8",a:"band"},
+{n:"",b:"#2f9fe8",d:"#0f4f80",f:"#d8f0ff",a:"cap"},
+{n:"",b:"#8b5cf6",d:"#41208f",f:"#eadcff",a:"tri"},
+{n:"",b:"#ffcf2e",d:"#9a6a00",f:"#fff4c2",a:"bulb"}];
+function ld(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function sv(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+S.ci=Math.min(CH.length-1,Math.max(0,+ld("ebc-ci")||0));S.name=(ld("ebc-name")||"").slice(0,12);
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function pname(){return S.name||CH[S.ci].n}
+/* Musik latar orisinal (sintesis). Untuk memakai file musik sendiri, isi MUSIC_URL dengan file yang Anda punya haknya, mis. "musik.mp3". */
+var music=true,mus=null,mi=0,AU=null,MUSIC_URL="../audio/Angry_Birds_Theme_320k.mp3";
+var MEL=[523,659,784,659,587,784,880,784,659,784,880,1047,880,784,659,587],BASS=[131,110,87,98];
+function musicStart(){if(!music)return;if(MUSIC_URL){if(!AU){AU=new Audio(MUSIC_URL);AU.loop=true;AU.volume=.35;AU.onerror=function(){AU=null;MUSIC_URL="";musicStart()}}AU.play().catch(function(){});return}
+if(mus)return;mus=setInterval(function(){tone(MEL[mi%16],.2,"triangle",0,.022);if(mi%2===0)tone(BASS[Math.floor(mi/4)%4],.42,"sine",0,.05);mi++},230)}
+function musicStop(){if(mus){clearInterval(mus);mus=null}if(AU)AU.pause()}
+function mlabel(){var a=$("ebc-mu"),b=$("ebc-mus");if(a)a.textContent=music?"🎵":"🔇";if(b)b.textContent=music?"🎵 Musik: nyala":"🔇 Musik: mati"}
+function toggleMusic(){music=!music;if(music)musicStart();else musicStop();mlabel()}
+function pickUI(){var p=$("ebc-pk");if(!p)return;
+p.innerHTML=CH.map(function(h,i){return '<button class="pk'+(i===S.ci?' on':'')+'" aria-label="Pilih '+h.n+'"><canvas width="72" height="72"></canvas>'+h.n+'</button>'}).join("");
+[].forEach.call(p.querySelectorAll(".pk"),function(b,i){bird(36,42,18,false,b.firstChild.getContext("2d"),CH[i]);b.onclick=function(){S.ci=i;sv("ebc-ci",i);$("ebc-nm").placeholder=CH[i].n;sfx("grab");pickUI()}})}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+/* ===== layar ===== */
+function view(html){game.hidden=true;scr.hidden=false;scr.innerHTML=html}
+function sndBtn(){return '<button class="btn ghost" id="ebc-snd">'+(sound?"🔊 Suara":"🔇 Senyap")+'</button>'}
+function bind(id,fn){var b=$(id);if(b)b.onclick=fn}
+function bindSnd(){var b=$("ebc-snd");if(b)b.onclick=function(){sound=!sound;b.textContent=sound?"🔊 Suara":"🔇 Senyap"}}
+function home(){S.mode="idle";
+view('<div class="card"><h1>⚡ Electronics Bird Challenge</h1><p>Pilih burungmu, beri nama, lalu jawab kuis elektronika dengan ketapel. 8 level + 1 bos, 8 komponen.</p><label class="mute" for="ebc-nm">Nama burung (maks. 12 huruf)</label><input class="inp" id="ebc-nm" maxlength="12" autocomplete="off" value="'+esc(S.name)+'" placeholder="'+CH[S.ci].n+'"><div class="mute">Pilih karakter</div><div class="pick" id="ebc-pk"></div><p class="mute">Skor terbaik di perangkat ini: <b>'+getBest()+'</b></p><div class="row"><button class="btn" id="a">Mulai main</button><button class="btn ghost" id="b">Petunjuk</button>'+sndBtn()+'<button class="btn ghost" id="ebc-mus"></button></div></div>');
+$("ebc-nm").oninput=function(){S.name=this.value.trim().slice(0,12);sv("ebc-name",S.name)};
+pickUI();mlabel();$("ebc-mus").onclick=toggleMusic;
+bind("a",start);bind("b",help);bindSnd()}
+function help(){
+view('<div class="card"><h2>Petunjuk</h2><ol><li>Tiap level dimulai dengan <b>monster utama dan anak buahnya</b>. Kalahkan semuanya, baru pertanyaan terbuka (+100 poin). Jika tembakan monster habis, nyawa berkurang 1 dan level diulang. <b>Dinding batu</b> tidak bisa dihancurkan, sedangkan <b>papan kayu</b> akan retak lalu patah setelah terkena tembakan (Mode Super mematahkannya lebih cepat).</li><li><b>Tarik</b> Volty ke belakang (geser jari atau mouse dari ketapel), lalu <b>lepas</b>. Titik-titik menunjukkan arah lintasan.</li><li>Baca pertanyaan, lalu tembak <b>peti</b> yang menurut Anda berisi jawaban benar. Huruf peti sesuai daftar jawaban di bawah arena.</li><li>Setiap soal berdurasi <b>'+TIME+' detik</b> dan punya '+SHOTS+' tembakan. Tembakan yang meleset tidak mengurangi nyawa, tetapi waktu habis berarti nyawa berkurang.</li><li><b>Peti benar:</b> +200 poin, bonus +50 per sisa tembakan, dan level berikutnya memakai <b>Mode Super</b> (tembakan 20% lebih kuat, Volty lebih besar).</li><li><b>Peti salah</b>, tembakan habis, atau waktu habis: nyawa berkurang 1 dan skor berkurang 50. Nyawa habis berarti game over.</li><li>Setelah tiap level ada penjelasan singkat tentang komponennya.</li></ol><div class="row"><button class="btn" id="a">Mulai main</button><button class="btn ghost" id="b">Kembali</button></div></div>');
+bind("a",start);bind("b",home)}
+function start(){sfx();musicStart();S.lv=0;S.score=0;S.lives=LIVES;S.boostNext=false;level()}
+/* ===== level ===== */
+function level(){
+var B=S.lv>=8,q=B?bossQ():Q[S.lv],L=B?BL:LAY[S.lv],opts=shuffle(q.o.map(function(t,k){return{t:t,c:k===0}}));
+S.opts=opts;S.q=q;S.boost=!!S.boostNext;S.boostNext=false;S.shots=SHOTS;S.hit=null;S.parts=[];S.tmax=B?BTIME:TIME;S.time=S.tmax;S.timeUp=false;S.sec=null;
+S.L=L;S.B=B;S.crates=[];S.mons=[];S.woods=mkWoods();S.banner=0;S.phase="quiz";if(B)mkCrates();else{S.phase="monster";S.mons=mkMons();S.mshots=MSHOTS+S.mons.length-1;S.shots=S.mshots}
+S.walls=L.w?[{x:310,y:GY-L.w,w:30,h:L.w}]:[];
+scr.hidden=true;game.hidden=false;resetBird();hud();tick();
+qpanel()}
+function qpanel(){var B=S.B,q=S.q,opts=S.opts;
+if(S.phase==="monster"){$("ebc-q").innerHTML='<span class="mute">Level '+(S.lv+1)+': '+MS[S.lv]+'</span><b>👾 Kalahkan '+MON[S.lv].n+' dan '+(S.mons.length-1)+' anak buahnya agar pertanyaan terbuka!</b>';$("ebc-lg").innerHTML='';return}
+$("ebc-q").innerHTML='<span class="mute">'+(B?'Bos Raja Korsleting · sisa HP '+S.bhp+'%':'Level '+(S.lv+1)+': '+MS[S.lv])+'</span><b>'+q.q+'</b>';
+$("ebc-lg").innerHTML=opts.map(function(o,i){return '<div><b>'+"ABCD"[i]+'</b><span>'+o.t+'</span></div>'}).join("")}
+function hud(){
+$("ebc-hud").innerHTML='<span class="pill">🐦 '+esc(pname())+' · '+(S.lv>=8?'Bos':'Level '+(S.lv+1)+'/8')+(S.phase==="monster"?' · Monster':'')+'</span><span class="pill">⭐ '+S.score+'</span><span class="pill" style="color:var(--bad)">'+"❤".repeat(S.lives)+"♡".repeat(LIVES-S.lives)+'</span><span class="pill">⏱ <span id="ebc-tt">'+(S.phase==="monster"?"–":Math.ceil(S.time))+'</span> dtk</span><span class="pill">🎯 Tembakan: '+S.shots+'</span>'+(S.boost?'<span class="pill hot">⚡ Mode Super</span>':'')+'<button class="pill" id="ebc-mu" style="cursor:pointer;font:inherit;color:inherit"></button>';mlabel();$("ebc-mu").onclick=toggleMusic;
+$("ebc-pg").style.width=(S.lv>=8?S.bhp:S.lv/8*100)+"%"}
+function resetBird(){S.b={x:AX,y:AY,vx:0,vy:0,r:S.boost?19:14,t:0,g:false,s:0};S.mode="aim";S.mhit=false;drag=false}
+/* ===== input ===== */
+function pos(e){var r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+function pull(p){var dx=p.x-AX,dy=p.y-AY,d=Math.hypot(dx,dy);if(d>MAXP){dx*=MAXP/d;dy*=MAXP/d}S.b.x=AX+dx;S.b.y=Math.min(AY+dy,GY-S.b.r);var n=Date.now();if(n-(S.ls||0)>90){S.ls=n;tone(140+Math.min(d,MAXP)*5,.08,"triangle")}}
+cv.addEventListener("pointerdown",function(e){if(S.mode!=="aim")return;var p=pos(e);if(Math.hypot(p.x-S.b.x,p.y-S.b.y)<75){drag=true;try{cv.setPointerCapture(e.pointerId)}catch(x){}pull(p);sfx("grab")}e.preventDefault()});
+cv.addEventListener("pointermove",function(e){if(drag){pull(pos(e));e.preventDefault()}});
+function release(){if(!drag)return;drag=false;var b=S.b;if(Math.hypot(AX-b.x,AY-b.y)<18){b.x=AX;b.y=AY;return}
+var k=8*(S.boost?1.2:1);b.vx=(AX-b.x)*k;b.vy=(AY-b.y)*k;b.t=0;S.mode="fly";S.sid++;sfx("launch")}
+cv.addEventListener("pointerup",release);cv.addEventListener("pointercancel",release);cv.addEventListener("lostpointercapture",release);
+/* ===== fisika ===== */
+function hitRect(b,r){var cx=Math.max(r.x,Math.min(b.x,r.x+r.w)),cy=Math.max(r.y,Math.min(b.y,r.y+r.h)),dx=b.x-cx,dy=b.y-cy,d2=dx*dx+dy*dy;if(d2<b.r*b.r){var d=Math.sqrt(d2)||.001;return{nx:dx/d,ny:dy/d,pen:b.r-d}}return null}
+function burst(x,y,c){for(var i=0;i<20;i++){var a=Math.random()*6.28,s=80+Math.random()*220;S.parts.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-80,l:.9,c:c})}}
+function endShot(){S.shots--;hud();if(S.phase==="monster"){if(S.shots<=0)monsterFail();else resetBird();return}if(S.timeUp)finish(false,"Waktu habis.");else if(S.shots<=0)finish(false,"Kesempatan tembakan habis.");else resetBird()}
+function step(dt){
+var b=S.b;
+if(S.mode==="fly"||S.mode==="resolve"||S.mode==="mkill"){
+b.vy+=G*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.t+=dt;
+S.walls.forEach(function(w){var h=hitRect(b,w);if(h){b.x+=h.nx*h.pen;b.y+=h.ny*h.pen;var d=b.vx*h.nx+b.vy*h.ny;if(d<0){b.vx-=1.4*d*h.nx;b.vy-=1.4*d*h.ny;b.vx*=.9;sfx("boing")}}});
+S.woods.forEach(function(w){if(w.dead)return;if(w.cd>0)w.cd-=dt;var h=hitRect(b,w);if(!h)return;b.x+=h.nx*h.pen;b.y+=h.ny*h.pen;if(w.cd<=0){w.cd=.25;w.hp-=S.boost?2:1;burst(b.x,b.y,"#c08a52");noise(.14,.25,500);tone(150,.1,"square",90,.05)}var d=b.vx*h.nx+b.vy*h.ny;if(w.hp<=0){w.dead=true;burst(w.x+w.w/2,w.y+w.h/2,"#b9824a");burst(w.x+w.w/2,w.y+w.h/2,"#8a5a2b");b.vx*=.75;b.vy*=.75}else if(d<0){b.vx-=1.35*d*h.nx;b.vy-=1.35*d*h.ny;b.vx*=.7}});
+b.s=Math.hypot(b.vx,b.vy)<30?(b.s||0)+dt:0;b.g=false;if(b.y+b.r>GY){b.y=GY-b.r;if(b.vy>0)b.vy=-b.vy*.4;if(Math.abs(b.vy)<40)b.vy=0;b.vx*=.97;b.g=true}
+if(S.mode==="fly"&&!S.hit)S.crates.forEach(function(c){if(S.hit||c.state!=="idle")return;var h=hitRect(b,{x:c.x-32,y:c.y-32,w:64,h:64});if(h){S.hit=c;c.state="fall";S.bflash=.6;c.vx=b.vx*.45;c.vy=-140;c.spin=2+Math.random()*2;b.vx*=-.2;b.vy*=.3;c.mark=c.o.c?"ok":"bad";burst(c.x,c.y,c.o.c?"#2fd3a0":"#ff6b6b");sfx(c.o.c?"ok":"bad");if(!c.o.c)S.crates.forEach(function(d){if(d.o.c)d.mark="reveal"});S.mode="resolve";S.wait=1.4}});
+if(S.mode==="fly")S.mons.forEach(function(m){if(S.mode!=="fly"||m.state!=="idle"||m.lh===S.sid)return;var sc=m.s||1,h2=hitRect(b,{x:m.x-36*sc,y:m.y-36*sc,w:72*sc,h:72*sc});if(!h2)return;m.lh=S.sid;m.hp=Math.max(0,m.hp-(S.boost?2:1));m.flash=.5;b.x+=h2.nx*h2.pen;b.y+=h2.ny*h2.pen;burst(m.x,m.y,"#ffffff");
+if(m.hp<=0){m.state="dead";m.vx=b.vx*.5;m.vy=-200;m.spin=3;burst(m.x,m.y,"#ffd23f");burst(m.x,m.y,"#ff6b6b");sfx("ok");if(S.mons.every(function(x){return x.state==="dead"})){S.mode="mkill";S.wait=1.3}}else{sfx("boing");noise(.15,.25,900)}
+b.vx*=-.25;b.vy*=.3});
+if(S.mode==="fly"&&(b.x>W+60||b.x<-60||(b.g&&Math.abs(b.vx)<18)||b.s>.7||b.t>8))endShot();
+}
+S.mons.forEach(function(mm){var sc=mm.s||1;if(mm.flash>0)mm.flash-=dt;if(mm.state==="dead"){mm.vy+=G*dt;mm.x+=mm.vx*dt;mm.y+=mm.vy*dt;mm.rot+=mm.spin*dt;if(mm.y+36*sc>GY){mm.y=GY-36*sc;mm.vy*=-.3;mm.vx*=.6;mm.spin*=.5}}});
+S.crates.forEach(function(c){if(c.state!=="fall")return;c.vy+=G*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.rot+=c.spin*dt;if(c.y+32>GY){c.y=GY-32;c.vy*=-.3;c.vx*=.6;c.spin*=.5}});
+S.parts.forEach(function(p){p.vy+=G*.6*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt});S.parts=S.parts.filter(function(p){return p.l>0});
+}
+function tick(){var i=$("ebc-ti"),t=$("ebc-tt"),tb=$("ebc-tb"),c=Math.ceil(S.time);if(i)i.style.width=(S.time/S.tmax*100)+"%";if(t)t.textContent=S.phase==="monster"?"–":c;if(tb)tb.className="bar t"+(S.time<4?" low":"");if(c!==S.sec){S.sec=c;if(c<=3&&c>0)sfx("beep")}}
+function update(dt){S.t+=dt;if(S.bflash>0)S.bflash-=dt;if(S.banner>0)S.banner-=dt;if((S.mode==="aim"||S.mode==="fly")&&!S.hit&&S.phase==="quiz"){S.time=Math.max(0,S.time-dt);tick();if(S.time<=0){if(S.mode==="aim"){drag=false;S.mode="modal";finish(false,"Waktu habis.")}else S.timeUp=true}}if(S.mode==="fly"||S.mode==="resolve"||S.mode==="mkill"){for(var i=0;i<3;i++)step(dt/3)}else step(0);
+if(S.mode==="mkill"){S.wait-=dt;if(S.wait<=0)openQuiz()}
+if(S.mode==="resolve"){S.wait-=dt;if(S.wait<=0){var ok=S.hit.o.c;S.mode="modal";finish(ok,ok?"":"Peti yang kamu tembak berisi jawaban yang salah.")}}}
+/* ===== hasil level ===== */
+function finish(ok,note){
+S.mode="modal";var q=S.q,good=S.opts.filter(function(o){return o.c})[0].t,gain=0,msg;
+if(ok){gain=200+S.shots*50;S.score+=gain;S.boostNext=true;if(S.lv>=8)S.bhp=Math.max(0,S.bhp-20);msg='<div class="fb ok"><b>✅ Tepat sasaran! +'+gain+' poin</b><br><span class="mute">Bonus sisa tembakan sudah dihitung.'+(S.lv<7?' Mode Super aktif di level berikutnya.':'')+'</span></div>'}
+else{S.lives--;S.score=Math.max(0,S.score-50);S.boostNext=false;if(S.lv>=8)S.bhp=Math.min(100,S.bhp+10);msg='<div class="fb bad"><b>❌ '+note+' Nyawa −1, skor −50</b></div>'}
+var last=S.lv>=8&&S.bhp<=0,over=S.lives<=0,lbl=over?"Lanjut":(last?"Lihat hasil":(S.lv===7?"Hadapi bos!":(S.lv>=8?"Serang lagi":"Level berikutnya")));
+setTimeout(function(){view('<div class="card"><div class="mute">'+(S.lv>=8?"Bos Raja Korsleting · HP "+S.bhp+"%":"Level "+(S.lv+1)+": "+MS[S.lv])+'</div><h2>'+q.q+'</h2>'+msg+'<p><b>Jawaban benar:</b> '+good+'</p><p>'+q.e+'</p><button class="btn" id="n">'+lbl+'</button></div>');
+bind("n",function(){sfx();if(over)gameOver();else if(last)win();else if(S.lv===7)bossIntro();else{if(S.lv<7)S.lv++;level()}})},ok?100:300)}
+function endBest(){var p=getBest(),nb=S.score>p;if(nb)setBest(S.score);return nb?'<p><b>🏆 Skor terbaik baru!</b></p>':'<p class="mute">Skor terbaik: '+p+'</p>'}
+function win(){sfx("win");var r=S.lives===3?"Juara Elektro":S.lives===2?"Insinyur Muda":"Teknisi Tangguh";
+view('<div class="card" style="text-align:center"><div class="mute">Selamat, '+esc(pname())+'! Raja Korsleting kalah dan semua level selesai</div><div class="big">'+S.score+'</div><h2>'+r+'</h2>'+endBest()+'<div class="stats"><div><b>9/9</b>Level</div><div><b>'+S.lives+'</b>Nyawa tersisa</div><div><b>'+S.score+'</b>Skor akhir</div></div><div class="row" style="justify-content:center"><button class="btn" id="a">Main lagi</button><button class="btn ghost" id="b">Halaman awal</button></div></div>');bind("a",start);bind("b",home)}
+function gameOver(){sfx("over");
+view('<div class="card" style="text-align:center"><h2>Game over</h2><p>'+esc(pname())+' kehabisan nyawa di level '+(S.lv+1)+' ('+(MS[S.lv]||"Bos Raja Korsleting")+'). Pelajari penjelasannya, lalu coba lagi.</p><div class="big">'+S.score+'</div>'+endBest()+'<div class="row" style="justify-content:center"><button class="btn" id="a">Coba lagi</button><button class="btn ghost" id="b">Halaman awal</button></div></div>');bind("a",start);bind("b",home)}
+/* ===== gambar ===== */
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function bird(x,y,r,boost,c,h){c=c||ctx;h=h||CH[S.ci];c.save();c.translate(x,y);
+if(boost){c.beginPath();c.arc(0,0,r+6+Math.sin(S.t*8)*2,0,6.28);c.strokeStyle="#22d3ee";c.lineWidth=3;c.stroke()}
+var s=r/14;c.scale(s,s);c.lineJoin="round";c.lineCap="round";
+c.fillStyle=h.d;c.strokeStyle=h.d;c.lineWidth=1.8;[[-11,-2,-24,-10],[-12,4,-26,3],[-11,9,-23,15]].forEach(function(t){c.beginPath();c.moveTo(t[0],t[1]-3);c.lineTo(t[2],t[3]);c.lineTo(t[0],t[1]+4);c.closePath();c.fill();c.stroke()});
+c.beginPath();c.arc(0,0,14,0,6.28);c.fillStyle=h.b;c.fill();c.strokeStyle=h.d;c.lineWidth=2.2;c.stroke();
+c.beginPath();c.ellipse(2,7,9,6.5,0,0,6.28);c.fillStyle=h.f;c.fill();
+c.lineWidth=1.8;c.strokeStyle="#5b3a00";
+if(h.a==="bolt"){c.beginPath();c.moveTo(-5,-12);c.lineTo(-9,-23);c.lineTo(-2,-17);c.lineTo(1,-26);c.lineTo(4,-17);c.lineTo(10,-22);c.lineTo(7,-11);c.closePath();c.fillStyle="#ffd23f";c.fill();c.stroke()}
+else if(h.a==="band"){c.beginPath();c.moveTo(0,-13);c.lineTo(0,-19);c.stroke();c.beginPath();c.ellipse(0,-22,8,4,0,0,6.28);c.fillStyle="#e8c28a";c.fill();c.stroke();[[-3.5,"#7a3b0a"],[0,"#111"],[3.5,"#d11"]].forEach(function(k){c.beginPath();c.moveTo(k[0],-25);c.lineTo(k[0],-19);c.strokeStyle=k[1];c.lineWidth=2;c.stroke()})}
+else if(h.a==="cap"){[-5,5].forEach(function(dx){c.beginPath();c.moveTo(dx*.8,-12);c.lineTo(dx*1.7,-21);c.strokeStyle="#334155";c.lineWidth=2;c.stroke();c.beginPath();c.arc(dx*1.7,-22,3.2,0,6.28);c.fillStyle="#cbd5e1";c.fill();c.lineWidth=1.5;c.stroke()})}
+else if(h.a==="tri"){c.beginPath();c.moveTo(-7,-12);c.lineTo(-7,-24);c.lineTo(4,-18);c.closePath();c.fillStyle="#fbbf24";c.fill();c.stroke();c.beginPath();c.moveTo(6,-24);c.lineTo(6,-12);c.lineWidth=2.4;c.stroke()}
+else{c.beginPath();c.arc(0,-20,5.5,0,6.28);c.fillStyle="#fffbd0";c.fill();c.stroke();c.fillStyle="#94a3b8";c.fillRect(-3,-15,6,4);c.strokeRect(-3,-15,6,4)}
+[[-3.5,-2],[6,-2]].forEach(function(e){c.beginPath();c.arc(e[0],e[1],4.4,0,6.28);c.fillStyle="#fff";c.fill();c.strokeStyle="#222";c.lineWidth=1;c.stroke();c.beginPath();c.arc(e[0]+(e[0]<0?1.6:-1.6),e[1]+.6,2,0,6.28);c.fillStyle="#111";c.fill()});
+c.strokeStyle="#1a1a1a";c.lineWidth=3.4;c.beginPath();c.moveTo(-10,-8.5);c.lineTo(0,-3.8);c.moveTo(12.5,-9);c.lineTo(2.5,-3.8);c.stroke();
+c.beginPath();c.moveTo(9,2);c.lineTo(20,5.5);c.lineTo(9,10);c.closePath();c.fillStyle="#ffb300";c.fill();c.strokeStyle="#a86b00";c.lineWidth=1.6;c.stroke();
+c.restore()}
+function draw(){
+if(game.hidden)return;ctx.setTransform(K,0,0,K,0,0);
+var g=ctx.createLinearGradient(0,0,0,GY);g.addColorStop(0,"#6ec8ff");g.addColorStop(1,"#e6f8ff");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ctx.beginPath();ctx.arc(700,70,34,0,6.28);ctx.fillStyle="#ffe27a";ctx.fill();
+ctx.fillStyle="rgba(255,255,255,.85)";[[120,80],[420,55],[600,120]].forEach(function(c,i){var x=((c[0]+S.t*8*(i+1))%(W+160))-80;ctx.beginPath();ctx.ellipse(x,c[1],40,14,0,0,6.28);ctx.ellipse(x+24,c[1]-8,26,12,0,0,6.28);ctx.fill()});
+ctx.fillStyle="#9fe0a8";ctx.beginPath();ctx.arc(250,GY+40,150,Math.PI,0);ctx.arc(600,GY+60,190,Math.PI,0);ctx.fill();
+ctx.fillStyle="#5fcf6b";ctx.fillRect(0,GY,W,H-GY);ctx.fillStyle="#3fa653";ctx.fillRect(0,GY,W,6);
+S.walls.forEach(function(w){rr(w.x,w.y,w.w,w.h,4);ctx.fillStyle="#7b8794";ctx.fill();ctx.strokeStyle="#334155";ctx.lineWidth=2;ctx.stroke();ctx.save();rr(w.x,w.y,w.w,w.h,4);ctx.clip();ctx.strokeStyle="rgba(30,41,59,.55)";ctx.lineWidth=1.5;for(var y=w.y+26,r=0;y<w.y+w.h+26;y+=26,r++){ctx.beginPath();ctx.moveTo(w.x,y);ctx.lineTo(w.x+w.w,y);ctx.stroke();ctx.beginPath();var o=r%2?w.w*.3:w.w*.7;ctx.moveTo(w.x+o,y-26);ctx.lineTo(w.x+o,y);ctx.stroke()}ctx.fillStyle="rgba(255,255,255,.18)";ctx.fillRect(w.x,w.y,5,w.h);ctx.restore()});
+S.woods.forEach(drawWood);
+if(S.lv>=8)boss();
+S.mons.forEach(drawMon);
+S.crates.forEach(function(c){if(c.state==="idle"){ctx.fillStyle="#cbd5e1";ctx.fillRect(c.x-22,c.y+32,44,GY-c.y-32);ctx.fillStyle="#94a3b8";ctx.fillRect(c.x-22,c.y+32,6,GY-c.y-32)}});
+ctx.fillStyle="#7c5a3a";ctx.strokeStyle="#7c5a3a";ctx.lineCap="round";ctx.lineWidth=10;
+ctx.beginPath();ctx.moveTo(AX,GY);ctx.lineTo(AX,AY+34);ctx.lineTo(AX-20,AY-4);ctx.moveTo(AX,AY+34);ctx.lineTo(AX+20,AY-4);ctx.stroke();
+var b=S.b;
+if(S.mode==="aim"||S.mode==="fly"||S.mode==="resolve"){ctx.strokeStyle="#1f2937";ctx.lineWidth=5;var bx=S.mode==="aim"?b.x:AX,by=S.mode==="aim"?b.y:AY;ctx.beginPath();ctx.moveTo(AX+20,AY-4);ctx.lineTo(bx,by);ctx.stroke()}
+if(S.mode==="aim"&&drag){var k=8*(S.boost?1.2:1),vx=(AX-b.x)*k,vy=(AY-b.y)*k,x=b.x,y=b.y,n=S.boost?30:18;for(var i=0;i<n;i++){for(var j=0;j<3;j++){vy+=G*.016;x+=vx*.016;y+=vy*.016}if(y>GY)break;ctx.beginPath();ctx.arc(x,y,3.5-i*.06,0,6.28);ctx.fillStyle="rgba(255,255,255,.9)";ctx.fill()}}
+if(S.mode!=="idle"&&S.mode!=="modal")bird(b.x,b.y,b.r,S.boost);
+if(S.mode==="aim"){ctx.strokeStyle="#1f2937";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(AX-20,AY-4);ctx.lineTo(b.x,b.y);ctx.stroke()}
+S.crates.forEach(function(c){ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.rot);
+var m=c.mark,col=m==="ok"?"#2fd3a0":m==="bad"?"#ff6b6b":"#1fa66a";
+if(m==="reveal"){ctx.shadowColor="#2fd3a0";ctx.shadowBlur=14+Math.sin(S.t*10)*6}
+rr(-32,-32,64,64,8);ctx.fillStyle=col;ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle="#0b6b45";ctx.lineWidth=3;ctx.stroke();
+ctx.fillStyle="#fbbf24";[[-24,-24],[24,-24],[-24,24],[24,24]].forEach(function(p){ctx.beginPath();ctx.arc(p[0],p[1],3.5,0,6.28);ctx.fill()});
+ctx.fillStyle="#fff";ctx.font="bold 34px 'Segoe UI',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(c.L,0,2);ctx.restore()});
+S.parts.forEach(function(p){ctx.globalAlpha=Math.max(0,p.l);ctx.fillStyle=p.c;ctx.fillRect(p.x-3,p.y-3,6,6)});ctx.globalAlpha=1;
+if(S.banner>0){ctx.globalAlpha=Math.min(1,S.banner);ctx.font="bold 24px 'Segoe UI',sans-serif";ctx.textAlign="center";ctx.textBaseline="alphabetic";ctx.lineWidth=5;ctx.strokeStyle="rgba(0,0,0,.6)";ctx.strokeText("Monster kalah! +100 poin. Pertanyaan terbuka",400,110);ctx.fillStyle="#fff";ctx.fillText("Monster kalah! +100 poin. Pertanyaan terbuka",400,110);ctx.globalAlpha=1}
+if(S.mode==="aim"){ctx.font="bold 13px 'Segoe UI',sans-serif";ctx.textAlign="center";ctx.textBaseline="alphabetic";ctx.lineWidth=3;ctx.strokeStyle="rgba(0,0,0,.55)";ctx.strokeText(pname(),b.x,b.y-b.r*1.9-4);ctx.fillStyle="#fff";ctx.fillText(pname(),b.x,b.y-b.r*1.9-4)}
+if(S.mode==="aim"&&!drag&&S.lv===0&&S.phase==="monster"&&S.shots===S.mshots){ctx.font="bold 15px 'Segoe UI',sans-serif";ctx.textAlign="left";ctx.fillStyle="#0f3d2e";ctx.fillText("Tarik Volty ke belakang, lalu lepas",AX-60,AY-70)}}
+var last=0;
+function frame(ts){requestAnimationFrame(frame);var dt=Math.min(.033,(ts-last)/1000||0);last=ts;try{if(!game.hidden&&S.mode!=="idle")update(dt);draw()}catch(err){if(window.console)console.error(err)}}
+home();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

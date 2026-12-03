@@ -1,0 +1,1 @@
+AR menggunakan marker preset Hiro dari AR.js. Cetak marker Hiro resmi (jangan gunakan gambar informasi ini sebagai marker pelacakan).

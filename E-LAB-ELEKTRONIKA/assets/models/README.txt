@@ -1,0 +1,1 @@
+Folder untuk aset 3D GLB/GLTF opsional. Model bawaan dibuat dari primitive CSS/A-Frame.
