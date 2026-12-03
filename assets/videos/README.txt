@@ -1,1 +1,0 @@
-Tambahkan tiga video MP4: sensor-demo.mp4, transduser-demo.mp4, aktuator-demo.mp4. Slot video sudah tersedia di halaman.
