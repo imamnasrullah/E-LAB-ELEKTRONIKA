@@ -36,7 +36,7 @@ h1,h2,h3,h4{font-family:var(--head)}
 .nav-link.active{background:linear-gradient(90deg,#1b6a8c,#164a78);color:#fff;box-shadow:0 8px 20px #04162a66,inset 3px 0 0 var(--cyan)}
 .nav-link.active span{background:#22d3ee26;color:#8cf3f7}
 @media(min-width:651px){
-  .topbar:after{content:"VIRTUAL ELECTRONICS LAB";position:absolute;left:26px;bottom:24px;font:600 9px var(--head);letter-spacing:.2em;color:#4f7a96}
+  .topbar:after{content:"";position:absolute;left:26px;bottom:24px;font:600 9px var(--head);letter-spacing:.2em;color:#4f7a96}
 }
 
 /* ---------- tombol ---------- */
