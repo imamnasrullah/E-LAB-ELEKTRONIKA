@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Elektronika 3D Studio — Bedah Komponen & Simulasi Rangkaian</title>
+  <title>Elektronika 3D Studio — Bedah Komponen 3D</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -74,9 +74,6 @@
   <div id="shutter-flash" class="pointer-events-none fixed inset-0 bg-white opacity-0 z-50"></div>
   <div id="toast-container" class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-40 flex flex-col items-center gap-2"></div>
 
-  <!-- Pin Tooltip untuk Mode 2 -->
-  <div id="pin-tooltip" class="pointer-events-none fixed hidden z-40 px-2.5 py-1 rounded-lg bg-slate-950/95 border border-sky-400/70 text-[11px] font-mono font-semibold text-sky-300 shadow-xl -translate-x-1/2 -translate-y-[140%] whitespace-nowrap">PIN</div>
-
   <!-- Top Header & Mode Switcher -->
   <header class="pointer-events-none fixed top-0 left-0 right-0 z-30 flex flex-wrap items-center justify-between gap-2 p-3 sm:p-4">
     <!-- Brand -->
@@ -93,10 +90,7 @@
     <!-- Primary Mode Switcher -->
     <div class="pointer-events-auto flex items-center gap-1 rounded-xl bg-slate-950/90 backdrop-blur-xl border border-slate-700/70 p-1 shadow-xl">
       <button id="btn-mode-1" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-md transition">
-        <span>🔬 Mode 1: Bedah 3D (9 Komponen)</span>
-      </button>
-      <button id="btn-mode-2" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 transition">
-        <span>⚡ Mode 2: Simulasi Rangkaian</span>
+        <span>🔬 Bedah 3D (9 Komponen)</span>
       </button>
     </div>
 
@@ -294,95 +288,6 @@
         </div>
       </div>
 
-      <!-- =================================================================== -->
-      <!-- PANEL MODE 2: SIMULASI PERAKITAN 3D INTERAKTIF                      -->
-      <!-- =================================================================== -->
-      <div id="panel-mode-2" class="hidden space-y-3.5">
-        <!-- Mission / Sandbox Selector -->
-        <div class="rounded-xl bg-slate-950/65 border border-slate-800 p-3 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-mono uppercase tracking-wider text-amber-300 font-bold">Skenario Praktikum 3D</span>
-            <span id="m2-circuit-status" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">Belum Terhubung</span>
-          </div>
-          <select id="m2-mission-select" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs font-medium text-white outline-none focus:border-sky-400">
-            <option value="0">Misi 1: Sensor Ultrasonik HC-SR04 + Servo SG90</option>
-            <option value="1">Misi 2: Sensor Infrared HW-201 + Buzzer 5V</option>
-            <option value="2">Misi 3: Sensor Cahaya LDR + Relay JQC-3FF</option>
-            <option value="3">Misi 4: Termistor NTC 103 + Buzzer Peringatan Suhu</option>
-            <option value="4">Mode Bebas (Pilih Sensor/Transduser &amp; Aktuator)</option>
-          </select>
-          <p id="m2-mission-desc" class="text-[11px] text-slate-300 leading-relaxed">
-            Rangkai daya dan sinyal agar sudut lengan Motor Servo SG90 bergerak otomatis sesuai jarak objek di depan HC-SR04.
-          </p>
-        </div>
-
-        <!-- Custom Component Selectors -->
-        <div class="grid grid-cols-2 gap-2">
-          <div class="space-y-1">
-            <label class="text-[10px] font-semibold uppercase tracking-wider text-sky-300">Input (Sensor/Transduser)</label>
-            <select id="m2-input-select" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2 py-1.5 text-[11px] text-white outline-none">
-              <option value="hcsr04">Ultrasonik HC-SR04</option>
-              <option value="hw201">Infrared HW-201</option>
-              <option value="ldr">Sensor Cahaya LDR</option>
-              <option value="piezo">Transduser Piezo</option>
-              <option value="ntc">Termistor NTC 103</option>
-              <option value="mic">Mikrofon Elektret</option>
-            </select>
-          </div>
-          <div class="space-y-1">
-            <label class="text-[10px] font-semibold uppercase tracking-wider text-emerald-300">Output (Aktuator)</label>
-            <select id="m2-output-select" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2 py-1.5 text-[11px] text-white outline-none">
-              <option value="servo">Motor Servo SG90</option>
-              <option value="relay">Modul Relay 5V</option>
-              <option value="buzzer">Buzzer Aktif 5V</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Wiring Checklist & Helper Buttons -->
-        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-semibold text-slate-200">Koneksi Kabel Jumper 3D</span>
-            <span id="m2-wire-count" class="font-mono text-[11px] text-sky-400">0 / 5 Kabel</span>
-          </div>
-          <ul id="m2-checklist" class="space-y-1 text-[11px] text-slate-400"></ul>
-
-          <div class="grid grid-cols-3 gap-1.5 pt-1">
-            <button id="btn-m2-hint" class="py-1.5 px-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-[11px] font-semibold text-amber-200 transition">
-              💡 Petunjuk
-            </button>
-            <button id="btn-m2-autowire" class="py-1.5 px-2 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-[11px] font-semibold text-sky-200 transition">
-              ⚡ Auto-Rakit
-            </button>
-            <button id="btn-m2-clearwires" class="py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-rose-950/70 border border-slate-700 text-[11px] font-medium text-slate-200 transition">
-              🗑️ Lepas
-            </button>
-          </div>
-        </div>
-
-        <!-- Interactive Environment Stimulus Control -->
-        <div class="rounded-xl bg-slate-950/70 border border-sky-500/30 p-3 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span id="m2-stim-label" class="text-xs font-semibold text-white">Stimulus: Jarak Objek</span>
-            <span id="m2-stim-val" class="font-mono text-xs font-bold text-emerald-400">120 cm</span>
-          </div>
-          <input id="slider-m2-stim" type="range" min="0" max="100" value="30" class="w-full" />
-          <div class="grid grid-cols-2 gap-2 pt-0.5 text-[11px]">
-            <div class="rounded-lg bg-slate-900 p-2 border border-slate-800">
-              <div class="text-[10px] text-slate-400">Sinyal Input</div>
-              <div id="m2-sig-in" class="font-mono font-bold text-sky-300 mt-0.5">0.00 V</div>
-            </div>
-            <div class="rounded-lg bg-slate-900 p-2 border border-slate-800">
-              <div class="text-[10px] text-slate-400">Respon Aktuator</div>
-              <div id="m2-sig-out" class="font-mono font-bold text-amber-300 mt-0.5">Standby</div>
-            </div>
-          </div>
-        </div>
-
-        <p class="text-[10px] text-slate-400 leading-relaxed">
-          💡 <strong class="text-slate-300">Cara Merangkai:</strong> Klik satu pin header pada papan 3D lalu klik pin tujuan untuk menarik kabel jumper 3D. Klik 2x pada pin yang sama untuk melepas kabelnya.
-        </p>
-      </div>
 
     </div>
   </aside>
@@ -1354,345 +1259,9 @@
     }
 
     // =========================================================================
-    // 5. MODE 2 BUILDER: 3D INTERACTIVE CIRCUIT WORKBENCH
-    // =========================================================================
-    const mode2Root = new THREE.Group();
-    mode2Root.visible = false;
-    scene.add(mode2Root);
-
-    const m2Pins = [];
-    const m2PinMap = {};
-    const m2Wires = [];
-    let m2SelectedPin = null;
-    let m2HintPins = [];
-    let m2CurrentMission = 0;
-    let m2InputType = 'hcsr04';
-    let m2OutputType = 'servo';
-    let m2Stimulus01 = 0.30;
-    let m2ActuatorHandles = {};
-    let audioCtx = null;
-
-    function playBuzzerBeep(freq = 820, dur = 0.09) {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'square';
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(); osc.stop(audioCtx.currentTime + dur);
-    }
-
-    function createM2Pin(parent, id, label, x, y, z, colorHex = 0xfacc15) {
-      const g = new THREE.Group();
-      g.position.set(x, y, z);
-      const blk = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.2, 0.24), M.blackPlastic);
-      blk.position.y = 0.1; g.add(blk);
-
-      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.42, 12), new THREE.MeshStandardMaterial({ color: colorHex, metalness: 0.85, roughness: 0.2 }));
-      rod.position.y = 0.3; g.add(rod);
-
-      const ring = new THREE.Mesh(new THREE.RingGeometry(0.15, 0.24, 20), new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide, visible: false }));
-      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.22; g.add(ring);
-
-      const hit = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 12), new THREE.MeshBasicMaterial({ visible: false }));
-      hit.position.y = 0.3;
-      hit.userData = { isM2Pin: true, id, label, rod, ring, defaultColor: colorHex };
-      g.add(hit);
-
-      parent.add(g);
-      m2Pins.push(hit);
-      m2PinMap[id] = hit;
-      return hit;
-    }
-
-    function buildMode2Workbench() {
-      while (mode2Root.children.length > 0) mode2Root.remove(mode2Root.children[0]);
-      m2Pins.length = 0;
-      for (const k in m2PinMap) delete m2PinMap[k];
-      m2Wires.length = 0;
-      m2SelectedPin = null;
-      m2HintPins = [];
-      m2ActuatorHandles = {};
-
-      const bench = new THREE.Mesh(new THREE.BoxGeometry(11.5, 0.22, 6.2), new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.85 }));
-      bench.position.y = 0.11; bench.receiveShadow = true; mode2Root.add(bench);
-
-      // 1. POWER SUPPLY 5V DC
-      const psu = new THREE.Group(); psu.position.set(-3.8, 0.22, 0.3); mode2Root.add(psu);
-      const psuBox = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.42, 2.8), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 }));
-      psuBox.position.y = 0.21; psu.add(psuBox);
-      const psuLbl = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.55), new THREE.MeshBasicMaterial({ map: makeCanvasTex(256, 64, (c, w, h) => { c.fillStyle = '#1e293b'; c.fillRect(0, 0, w, h); c.fillStyle = '#38bdf8'; c.font = 'bold 26px Inter'; c.textAlign = 'center'; c.fillText('CATU DAYA 5V', w / 2, 40); }) }));
-      psuLbl.rotation.x = -Math.PI / 2; psuLbl.position.set(0, 0.43, -0.75); psu.add(psuLbl);
-
-      createM2Pin(psu, 'PSU_5V', 'PSU: +5V (Merah)', -0.45, 0.42, 0.75, 0xef4444);
-      createM2Pin(psu, 'PSU_GND', 'PSU: GND (Hitam)', 0.45, 0.42, 0.75, 0x94a3b8);
-
-      // 2. INPUT MODULE
-      const inMod = new THREE.Group(); inMod.position.set(0, 0.22, 0.3); mode2Root.add(inMod);
-      const inBase = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.32, 3.0), new THREE.MeshStandardMaterial({ color: 0x0a4d8c, roughness: 0.35 }));
-      inBase.position.y = 0.16; inMod.add(inBase);
-
-      const inInfo = CATALOG[m2InputType];
-      const inBanner = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.52), new THREE.MeshBasicMaterial({ map: makeCanvasTex(320, 64, (c, w, h) => { c.fillStyle = '#0a4d8c'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffffff'; c.font = 'bold 22px Inter'; c.textAlign = 'center'; c.fillText(inInfo.name.toUpperCase(), w / 2, 40); }) }));
-      inBanner.rotation.x = -Math.PI / 2; inBanner.position.set(0, 0.33, -0.15); inMod.add(inBanner);
-
-      if (m2InputType === 'hcsr04') {
-        [-0.55, 0.55].forEach((x) => {
-          const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.55, 24), M.alu);
-          tr.rotation.x = Math.PI / 2; tr.position.set(x, 0.55, -1.35); inMod.add(tr);
-        });
-      } else if (m2InputType === 'hw201') {
-        const tx = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.55, 16), M.clearEpoxy); tx.rotation.x = Math.PI / 2; tx.position.set(-0.35, 0.48, -1.35);
-        const rx = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.55, 16), M.irBlackEpoxy); rx.rotation.x = Math.PI / 2; rx.position.set(0.35, 0.48, -1.35);
-        inMod.add(tx, rx);
-      } else if (m2InputType === 'ldr') {
-        const ldr = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.12, 24), new THREE.MeshStandardMaterial({ map: texLDRFace }));
-        ldr.position.set(0, 0.38, -0.85); inMod.add(ldr);
-      } else if (m2InputType === 'piezo') {
-        const pz = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.35, 0.55, 24), M.alu);
-        pz.position.set(0, 0.58, -0.85); inMod.add(pz);
-      } else if (m2InputType === 'ntc') {
-        const ntc = new THREE.Mesh(new THREE.SphereGeometry(0.26, 20, 20), new THREE.MeshStandardMaterial({ map: texNTC103 }));
-        ntc.position.set(0, 0.62, -0.85); inMod.add(ntc);
-      } else if (m2InputType === 'mic') {
-        const mic = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.42, 24), M.alu);
-        mic.position.set(0, 0.52, -0.85); inMod.add(mic);
-      }
-
-      const targetMesh = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.85, 0.55), new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.4 }));
-      targetMesh.position.set(0, 0.65, -2.5);
-      mode2Root.add(targetMesh);
-      m2ActuatorHandles.targetMesh = targetMesh;
-
-      createM2Pin(inMod, 'IN_VCC', `${inInfo.name}: VCC (+5V)`, -0.65, 0.32, 0.95, 0xef4444);
-      createM2Pin(inMod, 'IN_GND', `${inInfo.name}: GND`, 0.0, 0.32, 0.95, 0x94a3b8);
-      createM2Pin(inMod, 'IN_SIG', `${inInfo.name}: OUT / SIG`, 0.65, 0.32, 0.95, 0x38bdf8);
-
-      // 3. OUTPUT MODULE
-      const outMod = new THREE.Group(); outMod.position.set(3.8, 0.22, 0.3); mode2Root.add(outMod);
-      const outBase = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.32, 3.0), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 }));
-      outBase.position.y = 0.16; outMod.add(outBase);
-
-      const outInfo = CATALOG[m2OutputType];
-      const outBanner = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.5), new THREE.MeshBasicMaterial({ map: makeCanvasTex(300, 64, (c, w, h) => { c.fillStyle = '#1e293b'; c.fillRect(0, 0, w, h); c.fillStyle = '#4ade80'; c.font = 'bold 22px Inter'; c.textAlign = 'center'; c.fillText(outInfo.name.toUpperCase(), w / 2, 40); }) }));
-      outBanner.rotation.x = -Math.PI / 2; outBanner.position.set(0, 0.33, 0.05); outMod.add(outBanner);
-
-      if (m2OutputType === 'servo') {
-        const sBox = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.85, 0.52), M.servoBlueTrans);
-        sBox.position.set(0, 0.72, -0.75); outMod.add(sBox);
-        const armGrp = new THREE.Group(); armGrp.position.set(0.22, 1.22, -0.75);
-        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.08, 0.18), M.nylonGear); arm.position.x = 0.35;
-        armGrp.add(arm); outMod.add(armGrp);
-        m2ActuatorHandles.servoArm = armGrp;
-      } else if (m2OutputType === 'relay') {
-        const rBox = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.82, 1.1), [
-          M.relayBlue, M.relayBlue, new THREE.MeshStandardMaterial({ map: texRelayTop }), M.relayBlue, M.relayBlue, M.relayBlue
-        ]);
-        rBox.position.set(0, 0.72, -0.75); outMod.add(rBox);
-        const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0x000000 }));
-        lamp.position.set(0.75, 0.65, -0.75); outMod.add(lamp);
-        m2ActuatorHandles.relayLamp = lamp;
-      } else if (m2OutputType === 'buzzer') {
-        const bCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.62, 28), M.blackPlastic);
-        bCyl.position.set(0, 0.62, -0.75);
-        const bTop = new THREE.Mesh(new THREE.CylinderGeometry(0.51, 0.51, 0.02, 28), new THREE.MeshStandardMaterial({ map: texBuzzerSeal }));
-        bTop.position.set(0, 0.94, -0.75);
-        outMod.add(bCyl, bTop);
-      }
-
-      createM2Pin(outMod, 'OUT_VCC', `${outInfo.name}: VCC (+5V)`, -0.65, 0.32, 0.95, 0xef4444);
-      createM2Pin(outMod, 'OUT_GND', `${outInfo.name}: GND`, 0.0, 0.32, 0.95, 0x94a3b8);
-      createM2Pin(outMod, 'OUT_SIG', `${outInfo.name}: IN / PWM`, 0.65, 0.32, 0.95, 0x38bdf8);
-
-      evaluateMode2Circuit();
-    }
-
-    const M2_REQUIRED_PAIRS = [
-      { a: 'PSU_5V', b: 'IN_VCC', label: 'PSU (+5V) ➔ Input (VCC)' },
-      { a: 'PSU_GND', b: 'IN_GND', label: 'PSU (GND) ➔ Input (GND)' },
-      { a: 'PSU_5V', b: 'OUT_VCC', label: 'PSU (+5V) ➔ Aktuator (VCC)' },
-      { a: 'PSU_GND', b: 'OUT_GND', label: 'PSU (GND) ➔ Aktuator (GND)' },
-      { a: 'IN_SIG', b: 'OUT_SIG', label: 'Input (OUT/SIG) ➔ Aktuator (IN/PWM)' }
-    ];
-
-    const M2_MISSIONS = [
-      { input: 'hcsr04', output: 'servo', desc: 'Rangkai daya dan sinyal agar sudut lengan Motor Servo SG90 bergerak otomatis sesuai jarak objek di depan HC-SR04.' },
-      { input: 'hw201', output: 'buzzer', desc: 'Hubungkan Sensor Infrared HW-201 ke Buzzer Aktif 5V agar alarm berbunyi nyaring saat objek mendekati sensor.' },
-      { input: 'ldr', output: 'relay', desc: 'Rangkai Sensor Cahaya LDR GL5528 ke Modul Relay 5V agar lampu beban otomatis menyala saat lingkungan menjadi gelap.' },
-      { input: 'ntc', output: 'buzzer', desc: 'Hubungkan Termistor NTC 103 ke Buzzer 5V sebagai sistem peringatan dini kenaikan suhu berlebih.' },
-      { input: null, output: null, desc: 'Mode Bebas: Pilih kombinasi Sensor/Transduser dan Aktuator apa saja, lalu hubungkan seluruh 5 kabel jumper 3D.' }
-    ];
-
-    const wireColors = [0xef4444, 0x38bdf8, 0x22c55e, 0xfacc15, 0xc084fc, 0xf97316];
-
-    function addM2Wire(pA, pB) {
-      if (pA === pB) return;
-      const dup = m2Wires.some((w) => (w.pA === pA && w.pB === pB) || (w.pA === pB && w.pB === pA));
-      if (dup) return;
-
-      const vA = new THREE.Vector3(); pA.getWorldPosition(vA);
-      const vB = new THREE.Vector3(); pB.getWorldPosition(vB);
-      const mid = new THREE.Vector3().addVectors(vA, vB).multiplyScalar(0.5);
-      mid.y += Math.max(1.15, vA.distanceTo(vB) * 0.3);
-
-      const curve = new THREE.CatmullRomCurve3([vA, mid, vB]);
-      const mesh = new THREE.Mesh(
-        new THREE.TubeGeometry(curve, 24, 0.048, 8, false),
-        new THREE.MeshStandardMaterial({ color: wireColors[m2Wires.length % wireColors.length], roughness: 0.35 })
-      );
-      mesh.castShadow = true;
-      mode2Root.add(mesh);
-      m2Wires.push({ pA, pB, mesh });
-      clearM2Hints();
-      evaluateMode2Circuit();
-    }
-
-    function clearM2Wires() {
-      m2Wires.forEach((w) => { mode2Root.remove(w.mesh); w.mesh.geometry.dispose(); });
-      m2Wires.length = 0;
-      m2SelectedPin = null;
-      clearM2Hints();
-      m2Pins.forEach((p) => { p.userData.rod.material.color.setHex(p.userData.defaultColor); p.userData.rod.scale.set(1, 1, 1); });
-      evaluateMode2Circuit();
-    }
-
-    function clearM2Hints() {
-      m2HintPins = [];
-      m2Pins.forEach((p) => { p.userData.ring.visible = false; });
-    }
-
-    function getM2Graph() {
-      const adj = {};
-      m2Pins.forEach((p) => (adj[p.userData.id] = []));
-      m2Wires.forEach((w) => {
-        adj[w.pA.userData.id].push(w.pB.userData.id);
-        adj[w.pB.userData.id].push(w.pA.userData.id);
-      });
-      return {
-        connected(a, b) {
-          if (a === b) return true;
-          const vis = new Set([a]); const q = [a];
-          while (q.length) {
-            const cur = q.shift();
-            for (const nxt of (adj[cur] || [])) {
-              if (nxt === b) return true;
-              if (!vis.has(nxt)) { vis.add(nxt); q.push(nxt); }
-            }
-          }
-          return false;
-        }
-      };
-    }
-
-    let m2CircuitComplete = false;
-    let m2ShortCircuit = false;
-
-    function evaluateMode2Circuit() {
-      const g = getM2Graph();
-      m2ShortCircuit = g.connected('PSU_5V', 'PSU_GND');
-
-      const listEl = document.getElementById('m2-checklist');
-      listEl.innerHTML = '';
-      let doneCount = 0;
-
-      M2_REQUIRED_PAIRS.forEach((req) => {
-        const ok = !m2ShortCircuit && g.connected(req.a, req.b);
-        if (ok) doneCount++;
-        const li = document.createElement('li');
-        li.className = ok ? 'text-emerald-300 font-medium' : 'text-slate-400';
-        li.textContent = `${ok ? '✅' : '⬜'} ${req.label}`;
-        listEl.appendChild(li);
-      });
-
-      document.getElementById('m2-wire-count').textContent = `${doneCount} / 5 Kabel`;
-      m2CircuitComplete = !m2ShortCircuit && doneCount === 5;
-
-      const statusBadge = document.getElementById('m2-circuit-status');
-      if (m2ShortCircuit) {
-        statusBadge.textContent = '⚠️ SHORT CIRCUIT!';
-        statusBadge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/25 text-rose-300 border border-rose-500/40';
-      } else if (m2CircuitComplete) {
-        statusBadge.textContent = '⚡ Rangkaian Aktif';
-        statusBadge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-300 border border-emerald-500/40';
-      } else {
-        statusBadge.textContent = 'Belum Lengkap';
-        statusBadge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300';
-      }
-
-      updateMode2StimulusLabels();
-    }
-
-    function updateMode2StimulusLabels() {
-      const lbl = document.getElementById('m2-stim-label');
-      const val = document.getElementById('m2-stim-val');
-      const s = m2Stimulus01;
-
-      if (m2InputType === 'hcsr04') {
-        lbl.textContent = 'Stimulus: Jarak Objek';
-        val.textContent = `${Math.round(10 + s * 290)} cm`;
-      } else if (m2InputType === 'hw201') {
-        lbl.textContent = 'Stimulus: Jarak Halangan IR';
-        val.textContent = `${Math.round(2 + s * 38)} cm`;
-      } else if (m2InputType === 'ldr') {
-        lbl.textContent = 'Stimulus: Intensitas Cahaya';
-        val.textContent = `${Math.round(s * 1000)} Lux`;
-      } else if (m2InputType === 'ntc') {
-        lbl.textContent = 'Stimulus: Suhu Lingkungan';
-        val.textContent = `${Math.round(20 + s * 80)} °C`;
-      } else if (m2InputType === 'piezo') {
-        lbl.textContent = 'Stimulus: Tekanan / Getaran';
-        val.textContent = `${Math.round(s * 100)}%`;
-      } else {
-        lbl.textContent = 'Stimulus: Tingkat Suara';
-        val.textContent = `${Math.round(35 + s * 65)} dB`;
-      }
-
-      if (m2ActuatorHandles.targetMesh) {
-        m2ActuatorHandles.targetMesh.position.z = -1.7 - s * 2.3;
-      }
-    }
-
-    // =========================================================================
     // 6. MODE SWITCHING, SIDEBAR UI, CALLOUT & TTS
     // =========================================================================
-    let appMode = 1;
     let selectedCat = 'sensor';
-
-    function switchAppMode(mode) {
-      appMode = mode;
-      stopTour(false);
-      hideComponentCallout();
-
-      const b1 = document.getElementById('btn-mode-1');
-      const b2 = document.getElementById('btn-mode-2');
-      const p1 = document.getElementById('panel-mode-1');
-      const p2 = document.getElementById('panel-mode-2');
-      const headerTitle = document.getElementById('sidebar-header-title');
-
-      if (mode === 1) {
-        mode1Root.visible = true;
-        mode2Root.visible = false;
-        p1.classList.remove('hidden');
-        p2.classList.add('hidden');
-        headerTitle.textContent = '🔬 Eksplorasi & Bedah 3D';
-        b1.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-md transition';
-        b2.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 transition';
-        const info = CATALOG[activeM1CompId];
-        flyCameraTo(info.camPos, info.camTarget, 0.85);
-      } else {
-        mode1Root.visible = false;
-        mode2Root.visible = true;
-        p1.classList.add('hidden');
-        p2.classList.remove('hidden');
-        headerTitle.textContent = '⚡ Perakitan Rangkaian 3D';
-        b2.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md transition';
-        b1.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 transition';
-        buildMode2Workbench();
-        flyCameraTo(new THREE.Vector3(0, 6.2, 6.8), new THREE.Vector3(0, 0.4, 0.2), 0.85);
-      }
-    }
 
     function renderCategoryComponents() {
       const list = document.getElementById('component-selector-list');
@@ -1830,7 +1399,7 @@
     const _proj = new THREE.Vector3();
 
     function updateSpatialCallout() {
-      if (!activeCalloutGroup || appMode !== 1) return;
+      if (!activeCalloutGroup) return;
       _box.setFromObject(activeCalloutGroup);
       if (_box.isEmpty()) return;
       _box.getCenter(_center);
@@ -1964,25 +1533,9 @@
     renderer.domElement.addEventListener('pointermove', (e) => {
       setNDC(e);
       raycaster.setFromCamera(pointerNDC, camera);
-      const tooltip = document.getElementById('pin-tooltip');
 
-      if (appMode === 1) {
-        tooltip.classList.add('hidden');
-        const hits = raycaster.intersectObjects(m1InteractiveMeshes, false);
-        renderer.domElement.style.cursor = hits.length > 0 ? 'pointer' : 'default';
-      } else {
-        const hits = raycaster.intersectObjects(m2Pins, false);
-        if (hits.length > 0) {
-          renderer.domElement.style.cursor = 'pointer';
-          tooltip.classList.remove('hidden');
-          tooltip.style.left = `${e.clientX}px`;
-          tooltip.style.top = `${e.clientY}px`;
-          tooltip.textContent = hits[0].object.userData.label;
-        } else {
-          renderer.domElement.style.cursor = 'default';
-          tooltip.classList.add('hidden');
-        }
-      }
+      const hits = raycaster.intersectObjects(m1InteractiveMeshes, false);
+      renderer.domElement.style.cursor = hits.length > 0 ? 'pointer' : 'default';
     });
 
     renderer.domElement.addEventListener('pointerdown', (e) => {
@@ -1994,39 +1547,12 @@
       setNDC(e);
       raycaster.setFromCamera(pointerNDC, camera);
 
-      if (appMode === 1) {
-        const hits = raycaster.intersectObjects(m1InteractiveMeshes, false);
-        if (hits.length > 0) {
-          const { compId, partKey, partGroup } = hits[0].object.userData;
-          showComponentCallout(compId, partKey, partGroup, true);
-        } else {
-          hideComponentCallout();
-        }
+      const hits = raycaster.intersectObjects(m1InteractiveMeshes, false);
+      if (hits.length > 0) {
+        const { compId, partKey, partGroup } = hits[0].object.userData;
+        showComponentCallout(compId, partKey, partGroup, true);
       } else {
-        const hits = raycaster.intersectObjects(m2Pins, false);
-        if (hits.length > 0) {
-          const clicked = hits[0].object;
-          if (!m2SelectedPin) {
-            m2SelectedPin = clicked;
-            clicked.userData.rod.material.color.setHex(0x38bdf8);
-            clicked.userData.rod.scale.set(1.4, 1.25, 1.4);
-          } else if (m2SelectedPin === clicked) {
-            for (let i = m2Wires.length - 1; i >= 0; i--) {
-              if (m2Wires[i].pA === clicked || m2Wires[i].pB === clicked) {
-                mode2Root.remove(m2Wires[i].mesh);
-                m2Wires[i].mesh.geometry.dispose();
-                m2Wires.splice(i, 1);
-              }
-            }
-            m2SelectedPin = null;
-            m2Pins.forEach((p) => { p.userData.rod.material.color.setHex(p.userData.defaultColor); p.userData.rod.scale.set(1, 1, 1); });
-            evaluateMode2Circuit();
-          } else {
-            addM2Wire(m2SelectedPin, clicked);
-            m2SelectedPin = null;
-            m2Pins.forEach((p) => { p.userData.rod.material.color.setHex(p.userData.defaultColor); p.userData.rod.scale.set(1, 1, 1); });
-          }
-        }
+        hideComponentCallout();
       }
     });
 
@@ -2057,8 +1583,6 @@
       setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2200);
     }
 
-    document.getElementById('btn-mode-1').addEventListener('click', () => switchAppMode(1));
-    document.getElementById('btn-mode-2').addEventListener('click', () => switchAppMode(2));
 
     document.getElementById('btn-toggle-tts').addEventListener('click', () => {
       ttsEnabled = !ttsEnabled;
@@ -2083,14 +1607,9 @@
     document.getElementById('btn-reset').addEventListener('click', () => {
       stopTour(false);
       hideComponentCallout();
-      if (appMode === 1) {
-        setExplodeTarget(0, true);
-        const info = CATALOG[activeM1CompId];
-        flyCameraTo(info.camPos, info.camTarget, 0.85);
-      } else {
-        clearM2Wires();
-        flyCameraTo(new THREE.Vector3(0, 6.2, 6.8), new THREE.Vector3(0, 0.4, 0.2), 0.85);
-      }
+      setExplodeTarget(0, true);
+      const info = CATALOG[activeM1CompId];
+      flyCameraTo(info.camPos, info.camTarget, 0.85);
       showToast('Tampilan di-reset');
     });
 
@@ -2161,57 +1680,6 @@
       else speakNarration(tourSteps[tourIdx].narration, 'tour');
     });
 
-    document.getElementById('m2-mission-select').addEventListener('change', (e) => {
-      m2CurrentMission = Number(e.target.value);
-      const m = M2_MISSIONS[m2CurrentMission];
-      document.getElementById('m2-mission-desc').textContent = m.desc;
-      if (m.input && m.output) {
-        m2InputType = m.input;
-        m2OutputType = m.output;
-        document.getElementById('m2-input-select').value = m.input;
-        document.getElementById('m2-output-select').value = m.output;
-      }
-      buildMode2Workbench();
-    });
-
-    document.getElementById('m2-input-select').addEventListener('change', (e) => {
-      m2InputType = e.target.value;
-      buildMode2Workbench();
-    });
-
-    document.getElementById('m2-output-select').addEventListener('change', (e) => {
-      m2OutputType = e.target.value;
-      buildMode2Workbench();
-    });
-
-    document.getElementById('btn-m2-hint').addEventListener('click', () => {
-      const g = getM2Graph();
-      const missing = M2_REQUIRED_PAIRS.find((r) => !g.connected(r.a, r.b));
-      clearM2Hints();
-      if (missing) {
-        m2HintPins = [m2PinMap[missing.a], m2PinMap[missing.b]];
-        m2HintPins.forEach((p) => { if (p) p.userData.ring.visible = true; });
-        showToast(`Petunjuk: Hubungkan ${missing.label}`);
-      } else {
-        showToast('Semua kabel sudah terhubung dengan benar!');
-      }
-    });
-
-    document.getElementById('btn-m2-autowire').addEventListener('click', () => {
-      clearM2Wires();
-      M2_REQUIRED_PAIRS.forEach((r) => {
-        if (m2PinMap[r.a] && m2PinMap[r.b]) addM2Wire(m2PinMap[r.a], m2PinMap[r.b]);
-      });
-      showToast('Seluruh kabel jumper dirakit otomatis');
-    });
-
-    document.getElementById('btn-m2-clearwires').addEventListener('click', clearM2Wires);
-
-    document.getElementById('slider-m2-stim').addEventListener('input', (e) => {
-      m2Stimulus01 = Number(e.target.value) / 100;
-      updateMode2StimulusLabels();
-    });
-
     document.getElementById('btn-toggle-panel').addEventListener('click', () => {
       const body = document.getElementById('panel-body');
       const chev = document.getElementById('icon-panel-chevron');
@@ -2244,70 +1712,26 @@
         if (k >= 1) cameraAnim = null;
       }
 
-      if (appMode === 1) {
-        currentExplode = THREE.MathUtils.lerp(currentExplode, targetExplode, Math.min(1, dt * 8));
-        explodableList.forEach((item) => {
-          item.group.position.copy(item.basePos).addScaledVector(item.explodeOffset, currentExplode);
-          if (item.line && item.anchorPos) {
-            item.line.geometry.setFromPoints([item.anchorPos, item.group.position]);
-            item.line.computeLineDistances();
-            item.line.material.opacity = currentExplode > 0.02 ? Math.min(0.75, currentExplode * 0.9) : 0;
-          }
-        });
-        if (m1DynamicUpdater) m1DynamicUpdater(t);
-
-        if (tourActive && !tourPaused) {
-          tourElapsed += dt;
-          document.getElementById('tour-progress').style.width = `${Math.min(100, (tourElapsed / 7.5) * 100)}%`;
-          if (tourElapsed >= 7.5) {
-            if (tourIdx < tourSteps.length - 1) goToTourStep(tourIdx + 1);
-            else stopTour(false);
-          }
+      currentExplode = THREE.MathUtils.lerp(currentExplode, targetExplode, Math.min(1, dt * 8));
+      explodableList.forEach((item) => {
+        item.group.position.copy(item.basePos).addScaledVector(item.explodeOffset, currentExplode);
+        if (item.line && item.anchorPos) {
+          item.line.geometry.setFromPoints([item.anchorPos, item.group.position]);
+          item.line.computeLineDistances();
+          item.line.material.opacity = currentExplode > 0.02 ? Math.min(0.75, currentExplode * 0.9) : 0;
         }
-        updateSpatialCallout();
-      } else {
-        if (m2HintPins.length > 0) {
-          const s = 1 + Math.sin(t * 8) * 0.25;
-          m2HintPins.forEach((p) => p.userData.ring.scale.set(s, s, s));
-        }
+      });
+      if (m1DynamicUpdater) m1DynamicUpdater(t);
 
-        const sigInEl = document.getElementById('m2-sig-in');
-        const sigOutEl = document.getElementById('m2-sig-out');
-
-        if (!m2CircuitComplete) {
-          sigInEl.textContent = m2ShortCircuit ? 'SHORT!' : '0.00 V';
-          sigOutEl.textContent = 'Nonaktif';
-          if (m2ActuatorHandles.relayLamp) m2ActuatorHandles.relayLamp.material.emissive.setHex(0x000000);
-        } else {
-          const triggered = (m2InputType === 'hcsr04' || m2InputType === 'hw201' || m2InputType === 'ldr')
-            ? m2Stimulus01 < 0.45
-            : m2Stimulus01 > 0.55;
-
-          const volts = (triggered ? 4.85 : 0.12).toFixed(2);
-          sigInEl.textContent = `${volts} V (${triggered ? 'AKTIF' : 'IDLE'})`;
-
-          if (m2OutputType === 'servo') {
-            const angleDeg = Math.round(m2Stimulus01 * 180);
-            sigOutEl.textContent = `Sudut ${angleDeg}°`;
-            if (m2ActuatorHandles.servoArm) {
-              m2ActuatorHandles.servoArm.rotation.y = (m2Stimulus01 - 0.5) * Math.PI;
-            }
-          } else if (m2OutputType === 'relay') {
-            sigOutEl.textContent = triggered ? 'Kontak ON (Nyala)' : 'Kontak OFF';
-            if (m2ActuatorHandles.relayLamp) {
-              m2ActuatorHandles.relayLamp.material.emissive.setHex(triggered ? 0xfacc15 : 0x000000);
-              m2ActuatorHandles.relayLamp.material.emissiveIntensity = triggered ? 3.0 : 0;
-            }
-          } else if (m2OutputType === 'buzzer') {
-            sigOutEl.textContent = triggered ? 'Bunyi Bip (2.3kHz)' : 'Hening';
-            if (triggered && t - lastBeepTime > 0.45) {
-              lastBeepTime = t;
-              playBuzzerBeep(880, 0.12);
-            }
-          }
+      if (tourActive && !tourPaused) {
+        tourElapsed += dt;
+        document.getElementById('tour-progress').style.width = `${Math.min(100, (tourElapsed / 7.5) * 100)}%`;
+        if (tourElapsed >= 7.5) {
+          if (tourIdx < tourSteps.length - 1) goToTourStep(tourIdx + 1);
+          else stopTour(false);
         }
       }
-
+      updateSpatialCallout();
       controls.update();
       renderer.render(scene, camera);
     }
