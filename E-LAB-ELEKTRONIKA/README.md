@@ -3,7 +3,7 @@ Media Pembelajaran Berbasis Komputer Model Simulasi pada Materi Sensor, Transdus
 
 ## Fitur
 - Materi sensor HC-SR04, transduser/sensor gas MQ-2, dan aktuator servo SG90.
-- Aplikasi bedah 9 komponen 3D **Elektronika 3D Studio (TA MP1.html)** yang disematkan melalui iframe.
+- Aplikasi bedah 9 komponen 3D **Elektronika 3D Studio (mode_1_saja.html)** yang disematkan melalui iframe.
 - AR Media Hiro: skema rangkaian 3D interaktif, pemindaian marker Hiro, dan kontrol tegangan serta stimulus berbasis Three.js + AR.js.
 - Game ketapel **Electro Bird Challenge**: 8 level + bos, monster, dinding batu, rintangan kayu, dan kuis elektronika dengan pembahasan.
 - Tiga video demonstrasi MP4 lokal, kuis 10 soal beserta nilai dan pembahasan, serta indikator progres modul.
@@ -34,7 +34,7 @@ E-LAB-ELEKTRONIKA/
 ├── assets/games/
 │   └── electro-bird-challenge.html
 ├── assets/simulations/
-│   └── TA MP1.html
+│   └── mode_1_saja.html
 ├── assets/
 │   ├── images/
 │   │   └── modules/ (sensor-types.png, transducer-types.png, actuator-types.png)
@@ -73,7 +73,7 @@ AR menggunakan marker **Hiro** dari AR.js. Buka Kartu QR Scan di modul AR untuk 
 ## Aplikasi pengganti
 - **Game:** `assets/games/electro-bird-challenge.html` menggantikan game UFO. Game ditampilkan di bagian **Game Ketapel** dan dapat dibuka di tab baru. Musik latar memakai `assets/audio/Angry_Birds_Theme_320k.mp3`. Pastikan Anda berhak memakai file musik tersebut sebelum website dipublikasikan.
 - **Tampilan:** lapisan gaya baru ada di `css/theme.css` (dimuat setelah `style.css`).
-- **Simulasi:** `assets/simulations/TA MP1.html` menggantikan panel simulasi lama. Aplikasi ditampilkan di bagian **Simulasi** dan dapat dibuka di tab baru.
+- **Simulasi:** `assets/simulations/mode_1_saja.html` menggunakan file Mode 1 terbaru (Bedah 3D), tanpa Mode 2. Aplikasi ditampilkan di bagian **Simulasi** dan dapat dibuka di tab baru.
 - Ketiga aplikasi (game, simulasi, dan AR) tetap berupa file HTML mandiri dan disematkan menggunakan iframe agar CSS/JavaScript masing-masing tidak mengganggu halaman utama.
 - File `js/simulation.js` lama tetap disimpan sebagai arsip kompatibilitas, tetapi tidak lagi dimuat oleh `index.html`.
 

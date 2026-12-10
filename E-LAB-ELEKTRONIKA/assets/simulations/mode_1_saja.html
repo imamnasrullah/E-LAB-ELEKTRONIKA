@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Elektronika 3D Studio — Bedah Komponen</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background-color: #070b14;
+      font-family: 'Inter', sans-serif; user-select: none;
+    }
+    #canvas-container { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; touch-action: none; }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none;
+      background: rgba(51, 65, 85, 0.75); height: 6px; border-radius: 999px; outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 15px; height: 15px; border-radius: 50%;
+      background: #38bdf8; border: 2px solid #f8fafc; cursor: pointer;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.6); transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); background: #7dd3fc; }
+
+    .custom-scroll::-webkit-scrollbar { width: 5px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.3); }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.45); border-radius: 999px; }
+
+    @keyframes shutterFlash { 0% { opacity: 0.9; } 100% { opacity: 0; } }
+    .animate-flash { animation: shutterFlash 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes eqBarBounce { 0%, 100% { transform: scaleY(0.28); } 50% { transform: scaleY(1); } }
+    .eq-bar { transform-origin: bottom; transition: transform 0.2s ease; }
+    .eq-active .eq-bar:nth-child(1) { animation: eqBarBounce 0.55s ease-in-out infinite; }
+    .eq-active .eq-bar:nth-child(2) { animation: eqBarBounce 0.42s ease-in-out 0.12s infinite; }
+    .eq-active .eq-bar:nth-child(3) { animation: eqBarBounce 0.62s ease-in-out 0.24s infinite; }
+    .eq-active .eq-bar:nth-child(4) { animation: eqBarBounce 0.48s ease-in-out 0.08s infinite; }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div id="shutter-flash" class="pointer-events-none fixed inset-0 bg-white opacity-0 z-50"></div>
+  <div id="toast-container" class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-40 flex flex-col items-center gap-2"></div>
+
+
+  <!-- Top Header & Mode Switcher -->
+  <header class="pointer-events-none fixed top-0 left-0 right-0 z-30 flex flex-wrap items-center justify-between gap-2 p-3 sm:p-4">
+    <div class="pointer-events-auto flex items-center gap-2.5 rounded-xl bg-slate-900/85 backdrop-blur-xl border border-slate-700/60 px-3 py-2 shadow-xl">
+      <div class="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-300 font-mono text-xs font-bold">
+        3D
+      </div>
+      <div>
+        <h1 class="text-xs sm:text-sm font-bold text-white leading-tight">Elektronika 3D Studio</h1>
+        <p class="hidden md:block text-[10px] text-slate-400 leading-tight">Sensor, Transduser &amp; Aktuator Interaktif</p>
+      </div>
+    </div>
+
+    <div class="pointer-events-auto flex items-center gap-1 rounded-xl bg-slate-950/90 backdrop-blur-xl border border-slate-700/70 p-1 shadow-xl">
+      <div id="btn-mode-1" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-md">
+        <span>🔬 Bedah 3D (9 Komponen)</span>
+      </div>
+    </div>
+
+    <div class="pointer-events-auto flex items-center gap-2">
+      <button id="btn-toggle-tts" title="Suara Penjelasan (TTS)" class="flex items-center gap-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 active:scale-95 backdrop-blur-xl border border-sky-400/50 px-2.5 py-2 text-xs font-medium text-sky-200 shadow-xl transition">
+        <svg id="icon-tts-on" class="w-4 h-4 text-sky-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+        </svg>
+        <svg id="icon-tts-off" class="hidden w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+        </svg>
+        <span id="label-tts-global" class="hidden lg:inline">Suara: Aktif</span>
+      </button>
+
+      <button id="btn-screenshot" title="Unduh Screenshot PNG" class="flex items-center gap-1.5 rounded-xl bg-slate-900/85 hover:bg-slate-800 active:scale-95 backdrop-blur-xl border border-slate-700/60 px-2.5 py-2 text-xs font-medium text-slate-100 shadow-xl transition">
+        <svg class="w-4 h-4 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+          <circle cx="12" cy="13" r="3" />
+        </svg>
+        <span class="hidden sm:inline">PNG</span>
+      </button>
+
+      <button id="btn-reset" title="Reset Tampilan" class="flex items-center gap-1.5 rounded-xl bg-slate-900/85 hover:bg-rose-950/75 active:scale-95 backdrop-blur-xl border border-slate-700/60 hover:border-rose-500/40 px-2.5 py-2 text-xs font-medium text-slate-100 shadow-xl transition">
+        <svg class="w-4 h-4 text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        <span class="hidden sm:inline">Reset</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 3D-Anchored SVG Leader Line & Glowing Target Point -->
+  <svg id="callout-svg" class="pointer-events-none fixed inset-0 w-full h-full z-20 hidden">
+    <defs>
+      <filter id="callout-glow" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="3" result="blur" />
+        <feMerge>
+          <feMergeNode in="blur" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+    </defs>
+    <line id="callout-line" x1="0" y1="0" x2="0" y2="0" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="4 3" filter="url(#callout-glow)" />
+    <circle id="callout-dot-outer" cx="0" cy="0" r="9" fill="rgba(56, 189, 248, 0.22)" stroke="#38bdf8" stroke-width="1.2" />
+    <circle id="callout-dot-inner" cx="0" cy="0" r="4" fill="#e0f2fe" filter="url(#callout-glow)" />
+  </svg>
+
+  <!-- 3D-Anchored Floating Component Callout Card -->
+  <aside id="component-card" style="opacity: 0; pointer-events: none;" class="fixed left-0 top-0 w-[280px] sm:w-[310px] z-35 rounded-2xl bg-slate-900/[0.95] backdrop-blur-2xl border border-sky-400/50 p-3.5 shadow-[0_12px_40px_rgba(2,132,199,0.35)] transition-opacity duration-150">
+    <div class="flex items-start justify-between gap-2 mb-1.5">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span id="comp-category" class="inline-block text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/35">Bagian</span>
+          <span id="comp-spec" class="inline-block text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-400/30">Spec</span>
+        </div>
+        <h2 id="comp-title" class="text-xs sm:text-sm font-bold text-white leading-snug">Nama Bagian</h2>
+      </div>
+      <button id="btn-close-comp" type="button" class="cursor-pointer p-1.5 -mr-1 -mt-1 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 active:scale-95 transition shrink-0" title="Tutup Keterangan">
+        <svg class="w-4 h-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <p id="comp-desc" class="text-[11px] sm:text-xs text-slate-200 leading-relaxed mb-2.5">Deskripsi teknis bagian komponen.</p>
+
+    <div class="flex items-center justify-between pt-2 border-t border-slate-800/90">
+      <button id="btn-comp-speak" type="button" class="cursor-pointer flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-[11px] font-semibold text-sky-200 transition">
+        <span id="comp-eq" class="flex items-end gap-[2px] h-3 w-3.5 pointer-events-none">
+          <span class="eq-bar w-[2.5px] h-full bg-sky-300 rounded-full"></span>
+          <span class="eq-bar w-[2.5px] h-full bg-sky-300 rounded-full"></span>
+          <span class="eq-bar w-[2.5px] h-full bg-sky-300 rounded-full"></span>
+          <span class="eq-bar w-[2.5px] h-full bg-sky-300 rounded-full"></span>
+        </span>
+        <span id="label-comp-speak" class="pointer-events-none">Dengarkan Suara</span>
+      </button>
+      <span class="text-[10px] font-mono text-slate-400">ID-ID TTS</span>
+    </div>
+  </aside>
+
+  <!-- Cinematic Tour Overlay Card -->
+  <section id="tour-overlay" class="hidden fixed left-3 right-3 sm:left-1/2 sm:-translate-x-1/2 sm:w-[460px] bottom-[88px] sm:bottom-5 z-30 rounded-2xl bg-slate-900/92 backdrop-blur-2xl border border-amber-400/40 p-4 shadow-2xl">
+    <div class="flex items-center justify-between gap-2 mb-2">
+      <div class="flex items-center gap-2">
+        <span class="flex h-2 w-2 rounded-full bg-amber-400 animate-ping"></span>
+        <span id="tour-step-badge" class="text-[11px] font-mono font-semibold uppercase tracking-wider text-amber-300">Cinematic Tour • 1 / 4</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="btn-tour-speak" class="flex items-center gap-1 text-[11px] font-medium text-sky-300 hover:text-sky-200 px-2 py-0.5 rounded-lg bg-sky-500/15 border border-sky-500/30 transition">
+          <span id="tour-eq" class="flex items-end gap-[1.5px] h-2.5 w-3">
+            <span class="eq-bar w-[2px] h-full bg-sky-300 rounded-full"></span>
+            <span class="eq-bar w-[2px] h-full bg-sky-300 rounded-full"></span>
+            <span class="eq-bar w-[2px] h-full bg-sky-300 rounded-full"></span>
+          </span>
+          <span id="label-tour-speak">Suara</span>
+        </button>
+        <button id="btn-tour-exit" class="text-xs text-slate-400 hover:text-rose-300 px-2 py-0.5 rounded-lg hover:bg-slate-800 transition">Keluar Tur</button>
+      </div>
+    </div>
+    <h3 id="tour-title" class="text-sm sm:text-base font-bold text-white mb-1">Judul Tahap</h3>
+    <p id="tour-narration" class="text-xs text-slate-300 leading-relaxed mb-3">Narasi tur...</p>
+
+    <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden mb-3">
+      <div id="tour-progress" class="h-full bg-gradient-to-r from-amber-400 to-sky-400 transition-all duration-150" style="width: 25%;"></div>
+    </div>
+
+    <div class="flex items-center justify-between gap-2">
+      <button id="btn-tour-prev" class="flex-1 flex items-center justify-center gap-1 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 py-2 text-xs font-medium text-slate-200 transition">‹ Sebelumnya</button>
+      <button id="btn-tour-playpause" class="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 py-2 text-xs font-semibold text-amber-200 transition">
+        <span id="tour-playpause-icon">❚❚</span>
+        <span id="tour-playpause-label">Jeda</span>
+      </button>
+      <button id="btn-tour-next" class="flex-1 flex items-center justify-center gap-1 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 py-2 text-xs font-medium text-slate-200 transition">Berikutnya ›</button>
+    </div>
+  </section>
+
+  <!-- Right Control Sidebar -->
+  <aside id="control-panel" class="fixed bottom-3 left-3 right-3 sm:left-auto sm:top-[68px] sm:bottom-4 sm:right-3 sm:w-[390px] z-30 flex flex-col rounded-2xl bg-slate-900/92 backdrop-blur-xl border border-slate-700/60 shadow-2xl transition-all duration-300">
+    <div class="flex items-center justify-between px-3.5 py-2.5 border-b border-slate-800/80">
+      <span id="sidebar-header-title" class="text-xs font-bold uppercase tracking-wider text-sky-300">
+        🔬 Eksplorasi &amp; Bedah 3D
+      </span>
+      <button id="btn-toggle-panel" class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/60 transition" title="Ciutkan / Perluas Panel">
+        <svg id="icon-panel-chevron" class="w-4 h-4 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="panel-body" class="p-3.5 overflow-y-auto custom-scroll max-h-[52vh] sm:max-h-none sm:flex-1 space-y-3">
+
+      <!-- PANEL MODE 1 -->
+      <div id="panel-mode-1" class="space-y-3.5">
+        <div class="grid grid-cols-3 gap-1 bg-slate-950/70 p-1 rounded-xl border border-slate-800">
+          <button data-cat="sensor" class="cat-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-sky-500/25 text-sky-300 border border-sky-500/40 transition">
+            3 Sensor
+          </button>
+          <button data-cat="transducer" class="cat-btn py-1.5 px-2 rounded-lg text-[11px] font-medium text-slate-400 hover:text-slate-200 transition">
+            3 Transduser
+          </button>
+          <button data-cat="actuator" class="cat-btn py-1.5 px-2 rounded-lg text-[11px] font-medium text-slate-400 hover:text-slate-200 transition">
+            3 Aktuator
+          </button>
+        </div>
+
+        <div id="component-selector-list" class="grid grid-cols-1 gap-1.5"></div>
+
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span id="m1-active-badge" class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Sensor</span>
+            <span class="text-[10px] text-slate-400">Klik pecahan 3D untuk detail</span>
+          </div>
+          <h2 id="m1-active-title" class="text-sm font-bold text-white">Sensor Ultrasonik HC-SR04</h2>
+          <p id="m1-active-desc" class="text-[11px] text-slate-300 leading-relaxed">Deskripsi komponen...</p>
+        </div>
+
+        <div class="rounded-xl bg-slate-950/65 border border-slate-800/90 p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-200">Exploded View (Pecah Isi Dalam)</span>
+            <span id="explode-percent" class="font-mono text-xs font-bold text-sky-400">0%</span>
+          </div>
+          <input id="slider-explode" type="range" min="0" max="100" value="0" class="w-full" />
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-toggle-explode" class="py-2 px-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-xs font-semibold text-white shadow-lg shadow-sky-600/20 transition">
+              Pecahkan (100%)
+            </button>
+            <button id="btn-demo-work" class="py-2 px-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-xs font-semibold text-emerald-300 transition">
+              Uji Kerja: On
+            </button>
+            <button id="btn-flip-view" class="col-span-2 py-2 px-2.5 rounded-xl bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-xs font-semibold text-violet-200 transition">
+              🔄 Putar ke Sisi Belakang
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-autorotate" class="py-2 px-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700/70 text-xs font-medium text-slate-200 transition">
+            Auto-Rotate: Off
+          </button>
+          <button id="btn-start-tour" class="py-2 px-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-xs font-bold text-slate-950 shadow-md transition">
+            🎬 Cinematic Tour
+          </button>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Lapisan &amp; Bagian Internal</div>
+          <div id="m1-parts-chips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    // =========================================================================
+    // 1. CATALOG DATA: 3 SENSORS, 3 TRANSDUCERS, 3 ACTUATORS
+    // =========================================================================
+    const CATALOG = {
+      hcsr04: {
+        id: 'hcsr04',
+        category: 'sensor',
+        catLabel: 'Sensor',
+        name: 'Ultrasonik HC-SR04',
+        shortDesc: 'Sensor pengukur jarak non-kontak 2–400 cm menggunakan gelombang akustik 40 kHz dengan pemancar (T) dan penerima (R) terpisah.',
+        camPos: new THREE.Vector3(3.2, 2.6, 4.2),
+        camTarget: new THREE.Vector3(0, 1.35, 0.2),
+        parts: {
+          pcb: { category: 'Substrat', spec: 'FR4 45×20 mm', title: 'PCB FR4 Biru 2-Lapis HC-SR04', desc: 'Papan sirkuit biru dengan jalur tembaga dua sisi, 4 lubang baut, serta silkscreen Gnd, Echo, Trig, Vcc, R1-R5, dan C1-C5.' },
+          shell: { category: 'Pelindung', spec: 'Aluminium Mesh', title: 'Cangkang Aluminium & Jaring Mesh', desc: 'Pelindung silinder aluminium dengan jaring kawat halus di depan untuk melewatkan gelombang 40 kHz.' },
+          cone: { category: 'Akustik', spec: 'Sudut ±15°', title: 'Konus Resonator Akustik', desc: 'Corong logam kerucut yang memfokuskan pancaran suara dari pemancar T dan mengumpulkan gema ke R.' },
+          piezo: { category: 'Elemen Aktif', spec: 'Keramik PZT 40 kHz', title: 'Cakram Keramik Piezoelektrik (PZT)', desc: 'Cakram PZT di atas pelat kuningan yang bergetar pada frekuensi 40 kHz saat diberi pulsa tegangan.' },
+          damper: { category: 'Isolasi', spec: 'Silikon Elastomer', title: 'Cincin Peredam Silikon & Pin', desc: 'Mencegah getaran mekanis merambat langsung antar transduser melalui papan PCB.' },
+          crystal: { category: 'Osilator Y1', spec: 'Kristal SMD / HC-49', title: 'Kristal Osilator Y1 (Top Center)', desc: 'Referensi detak waktu presisi yang terpasang pada titik solder Y1 di bagian atas tengah PCB.' },
+          ics: { category: 'Elektronika SMD', spec: 'U1 LM324 + U2 & U3 RCWL-9206', title: 'IC U1 (LM324), U2 & U3 (RCWL-9206) + SMD', desc: 'U1 (LM324 14-pin horizontal kiri), U2 (RCWL-9206 16-pin tengah), dan U3 (RCWL-9206 16-pin vertikal kanan) beserta resistor R1-R5 dan kapasitor C1-C5.' },
+          header: { category: 'Konektor J1', spec: 'Pitch 2.54 mm', title: 'Header 4-Pin J1 (Gnd, Echo, Trig, Vcc)', desc: 'Pin antarmuka standar 5V DC dengan urutan silkscreen belakang Gnd, Echo, Trig, Vcc.' }
+        }
+      },
+      hw201: {
+        id: 'hw201',
+        category: 'sensor',
+        catLabel: 'Sensor',
+        name: 'Sensor Infrared MH-Sensor Flying-Fish',
+        shortDesc: 'Modul deteksi halangan inframerah MH-Sensor-Series Flying-Fish jarak 2–30 cm dengan LED pemancar IR bening, fotodioda penerima hitam, trimpot 3362, dan LM393.',
+        camPos: new THREE.Vector3(2.8, 2.5, 3.6),
+        camTarget: new THREE.Vector3(0, 1.35, 0.1),
+        parts: {
+          pcb: { category: 'Substrat', spec: 'MH-Sensor-Series Flying-Fish', title: 'PCB Biru MH-Sensor-Series Flying-Fish', desc: 'Papan PCB biru dua lapis dengan silkscreen belakang MH-Sensor-Series Flying-Fish, lubang baut tengah, jalur tembaga, serta urutan pin VCC, GND, OUT.' },
+          ir_tx: { category: 'Pemancar IR', spec: 'LED IR 940 nm Bening', title: 'Kapsul Epoksi Bening LED Pemancar IR', desc: 'Lensa epoksi bening 5 mm yang memfokuskan cahaya inframerah 940 nm ke arah objek di depan sensor.' },
+          ir_tx_die: { category: 'Semikonduktor', spec: 'Chip GaAs + Reflektor', title: 'Chip Die Gallium Arsenide (GaAs) Internal', desc: 'Inti semikonduktor di dalam cawan reflektor katoda dengan kawat emas halus penghubung anoda.' },
+          ir_rx: { category: 'Penerima IR', spec: 'Fotodioda Hitam 940 nm', title: 'Kapsul Filter Hitam Fotodioda Penerima', desc: 'Lensa epoksi hitam pekat yang menyaring cahaya tampak ruangan agar hanya meloloskan pantulan inframerah.' },
+          ir_rx_die: { category: 'Semikonduktor', spec: 'Chip Silikon PN-Junction', title: 'Chip Silikon Fotodioda Internal', desc: 'Sambungan PN silikon yang menghasilkan arus bocor proporsional terhadap intensitas pantulan sinar IR.' },
+          lm393: { category: 'Komparator', spec: 'SOIC-8 Dual Comparator', title: 'IC Komparator Tegangan LM393', desc: 'Membandingkan tegangan sinyal fotodioda dengan tegangan ambang dari trimpot untuk menghasilkan output digital LOW/HIGH.' },
+          trimpot: { category: 'Kalibrasi', spec: 'Trimpot 3362 10kΩ', title: 'Potensiometer Trimpot Biru 3362', desc: 'Pengatur tegangan referensi pembanding untuk menyetel kepekaan dan jarak deteksi objek.' },
+          smd_leds: { category: 'Indikator & Header', spec: 'Header 90° VCC-GND-OUT', title: 'Header Bengkok 90°, LED & Resistor SMD', desc: 'Pin header bengkok 90° berlabel VCC, GND, OUT, dua LED indikator hijau, serta resistor pembatas arus SMD.' }
+        }
+      },
+      ldr: {
+        id: 'ldr',
+        category: 'sensor',
+        catLabel: 'Sensor',
+        name: 'Sensor Cahaya LDR 4-Pin',
+        shortDesc: 'Modul sensor intensitas cahaya berbasis fotoresistor Kadmium Sulfida (CdS) 4-pin (AO, DO, GND, VCC) dengan DO-LED, PWR-LED, resistor 102/103, trimpot 3362, dan LM393.',
+        camPos: new THREE.Vector3(2.8, 2.5, 3.6),
+        camTarget: new THREE.Vector3(0, 1.35, 0.1),
+        parts: {
+          pcb: { category: 'Substrat', spec: 'FR4 Biru 4-Pin AO/DO/GND/VCC', title: 'PCB Modul Sensor Cahaya 4-Pin (2-Lapis)', desc: 'Papan sirkuit biru dengan lubang baut tengah, 2 lubang sudut atas, silkscreen depan AO DO GND VCC dan belakang VCC GND DO AO, jalur tembaga dua sisi, serta 4 pin header bengkok 90°.' },
+          ldr_cap: { category: 'Pelindung Optik', spec: 'Resin Epoksi Bening', title: 'Jendela Resin Transparan LDR', desc: 'Lapisan epoksi pelindung kedap lembap yang meneruskan foton cahaya tampak ke permukaan semikonduktor.' },
+          ldr_cds: { category: 'Elemen Fotoresistor', spec: 'Jalur Zig-Zag CdS', title: 'Lapisan Semikonduktor Kadmium Sulfida (CdS)', desc: 'Jalur berkelok-kelok berbahan CdS di atas substrat keramik putih; hambatan turun drastis dari 1 MΩ menjadi beberapa ratus Ohm saat terkena cahaya terang.' },
+          lm393: { category: 'Komparator', spec: 'IC LM393 SOIC-8', title: 'IC Komparator LM393', desc: 'Mengubah sinyal pembagi tegangan analog LDR menjadi keluaran logika digital pada pin DO sekaligus menyediakan keluaran tegangan analog langsung di pin AO.' },
+          trimpot: { category: 'Ambang Batas', spec: 'Trimpot Biru 3362', title: 'Trimpot Pengatur Ambang Cahaya 3362', desc: 'Menentukan tingkat kecerahan minimum untuk memicu pin DO dan menyalakan DO-LED.' },
+          smd_leds: { category: 'Indikator & SMD', spec: 'DO-LED, PWR-LED, 102/103', title: 'LED Indikator & Resistor/Kapasitor SMD', desc: 'Terdiri dari LED indikator daya (PWR-LED), LED indikator status digital (DO-LED), serta komponen SMD pembatas arus dan filter.' }
+        }
+      },
+
+      piezo: {
+        id: 'piezo',
+        category: 'transducer',
+        catLabel: 'Transduser',
+        name: 'Transduser Piezo Baut (Langevin)',
+        shortDesc: 'Transduser ultrasonik daya tinggi tipe baut penjepit (Bolt-Clamped Langevin) dengan blok massa depan, massa belakang, dan dua cakram keramik PZT.',
+        camPos: new THREE.Vector3(3.1, 2.3, 3.5),
+        camTarget: new THREE.Vector3(0, 1.35, 0),
+        parts: {
+          front_mass: { category: 'Radiator Akustik', spec: 'Aluminium / Titanium', title: 'Front Mass (Blok Pemancar Depan)', desc: 'Silinder logam bertingkat di sisi depan yang memperkuat amplitudo getaran mekanis dan menyalurkannya ke media kerja.' },
+          pzt_discs: { category: 'Elemen Piezoelektrik', spec: '2× Cakram Keramik PZT', title: 'Sepasang Cakram Keramik Piezoelektrik (PZT)', desc: 'Dua cincin keramik piezoelektrik berpolaritas berlawanan yang memuai dan menyusut secara sinkron saat diberi tegangan AC frekuensi tinggi.' },
+          electrodes: { category: 'Kontak Listrik', spec: 'Cincin Tembaga/Perak Merah', title: 'Cincin Elektroda & Terminal Tegangan', desc: 'Pelat konduktor tipis berlapis isolator merah di antara cakram PZT untuk menyalurkan tegangan eksitasi bolak-balik.' },
+          back_mass: { category: 'Reflektor Inersia', spec: 'Baja Tahan Karat', title: 'Back Mass (Blok Penyeimbang Belakang)', desc: 'Massa logam berat di bagian belakang untuk memantulkan energi getaran ke arah depan agar efisiensi radiasi maksimal.' },
+          clamping_bolt: { category: 'Pengunci Mekanik', spec: 'Baut Baja Pre-Stress', title: 'Clamping Bolt & Kontak Listrik Tengah', desc: 'Baut tarik pusat yang memberikan tekanan kompresi konstan pada cakram keramik PZT agar tidak retak saat bergetar.' }
+        }
+      },
+      ntc: {
+        id: 'ntc',
+        category: 'transducer',
+        catLabel: 'Transduser',
+        name: 'Termistor NTC 103 (10kΩ)',
+        shortDesc: 'Transduser suhu resistif Negative Temperature Coefficient berkode 103 (10 kΩ pada 25°C) dengan kapsul epoksi hitam mengilap.',
+        camPos: new THREE.Vector3(2.4, 2.1, 3.1),
+        camTarget: new THREE.Vector3(0, 1.4, 0),
+        parts: {
+          epoxy: { category: 'Enkapsulasi', spec: 'Epoksi Hitam Kode 103', title: 'Kapsul Epoksi Pelindung Termistor (Kode 103)', desc: 'Lapisan resin epoksi hitam tahan panas dengan sablon putih 103 (10 × 10³ Ω = 10 kΩ) yang melindungi inti dari oksidasi.' },
+          bead: { category: 'Inti Semikonduktor', spec: 'Oksida Mangan-Nikel', title: 'Manik Semikonduktor Oksida Logam NTC', desc: 'Campuran oksida logam semikonduktor yang melepaskan lebih banyak pembawa muatan saat suhu naik sehingga resistansinya menurun.' },
+          leads: { category: 'Terminal Kawat', spec: 'Tembaga Berlapis Timah', title: 'Dua Kaki Kawat Radial Berlapis Timah', desc: 'Konduktor berdiameter tipis untuk meminimalkan kebocoran panas dari manik sensor ke papan sirkuit.' }
+        }
+      },
+      mic: {
+        id: 'mic',
+        category: 'transducer',
+        catLabel: 'Transduser',
+        name: 'Mikrofon Kondensor Elektret',
+        shortDesc: 'Transduser akustik-ke-listrik dengan saringan kain hitam di depan, kapsul aluminium, diafragma elektret bermuatan permanen, dan penguat JFET.',
+        camPos: new THREE.Vector3(2.6, 2.2, 3.2),
+        camTarget: new THREE.Vector3(0, 1.35, 0),
+        parts: {
+          housing: { category: 'Pelindung EMI', spec: 'Tabung Aluminium + Felt', title: 'Cangkang Aluminium & Saringan Kain Hitam', desc: 'Tabung logam pelindung interferensi elektromagnetik dengan lapisan kain felt hitam berpori di bagian depan untuk meredam angin dan debu.' },
+          diaphragm: { category: 'Membran Akustik', spec: 'Film Mylar Berlapis Emas', title: 'Diafragma Elektret Mylar', desc: 'Selaput polimer bermuatan listrik permanen sangat tipis yang bergetar mengikuti tekanan gelombang suara.' },
+          backplate: { category: 'Elektroda Kapasitor', spec: 'Pelat Logam Berlubang', title: 'Backplate Kapasitor & Cincin Isolator', desc: 'Pelat logam berlubang di belakang diafragma yang membentuk kapasitor variabel bernilai beberapa pikofarad.' },
+          jfet: { category: 'Impedance Buffer', spec: 'PCB Hijau + Transistor JFET', title: 'PCB Terminal Hijau & Transistor JFET Internal', desc: 'Papan PCB hijau di sisi belakang dengan dua pin solder serta transistor JFET untuk mengubah kapasitansi sangat kecil menjadi sinyal tegangan.' }
+        }
+      },
+
+      servo: {
+        id: 'servo',
+        category: 'actuator',
+        catLabel: 'Aktuator',
+        name: 'Motor Servo Mikro 9g SG90',
+        shortDesc: 'Aktuator sudut presisi 0°–180° dengan bodi polikarbonat biru tua semi-transparan, label Micro Servo 9g SG90, motor DC mini, susunan gir reduksi, dan kabel 3-warna tersimpul.',
+        camPos: new THREE.Vector3(3.1, 2.5, 3.6),
+        camTarget: new THREE.Vector3(0.2, 1.4, 0),
+        parts: {
+          casing: { category: 'Bodi Pelindung', spec: 'Polikarbonat Biru Tua SG90', title: 'Casing Biru Tua Semi-Transparan & Stiker SG90', desc: 'Rangka polikarbonat biru tua mengilap dengan kuping dudukan baut berlekuk, menara gir atas bertingkat, dan stiker label Micro Servo 9g SG90.' },
+          gears: { category: 'Transmisi Mekanik', spec: '4 Tingkat Roda Gigi Nilon', title: 'Susunan Roda Gigi Reduksi Bertingkat', desc: 'Rangkaian empat roda gigi nilon putih yang menurunkan kecepatan putar tinggi motor DC menjadi torsi besar pada poros output.' },
+          motor_dc: { category: 'Penggerak Utama', spec: 'Motor DC Brushed 5V', title: 'Motor DC Mini Internal', desc: 'Motor arus searah berkecepatan tinggi yang berputar searah atau berlawanan jarum jam sesuai perintah rangkaian kontrol.' },
+          pot_pcb: { category: 'Umpan Balik & Kontrol', spec: 'Potensiometer + Kabel 3-Pin', title: 'Potensiometer, PCB & Kabel Pita 3-Pin', desc: 'Potensiometer di bawah poros membaca sudut aktual untuk dibandingkan IC kontrol dengan pulsa PWM dari kabel pita cokelat-merah-oranye.' },
+          horn: { category: 'Poros Keluaran', spec: 'Spline 21-Gigi Putih', title: 'Poros Output Putih 21-Gigi & Lengan Horn', desc: 'Poros bergerigi putih berlubang sekrup di bagian atas yang menggerakkan lengan tuas mekanis secara presisi.' }
+        }
+      },
+      relay: {
+        id: 'relay',
+        category: 'actuator',
+        catLabel: 'Aktuator',
+        name: '1 Relay Module HW-803 (PCB Merah)',
+        shortDesc: 'Modul sakelar elektromagnetik 5V DC PCB merah tipe HW-803 dengan pilihan High/Low Level Trigger (jumper L/H), optocoupler, terminal sekrup NO-COM-NC & IN-DC--DC+, serta relay biru SONGLE SRD-05VDC-SL-C.',
+        camPos: new THREE.Vector3(3.2, 2.8, 3.6),
+        camTarget: new THREE.Vector3(0, 1.3, 0),
+        parts: {
+          pcb_base: { category: 'Substrat HW-803', spec: 'PCB Merah 2-Lapis + Air-Gap U', title: 'PCB Merah HW-803 (Tampak Atas & Bawah)', desc: 'Papan sirkuit merah HW-803 dengan jalur tembaga terang dan celah isolasi udara (air-gap U) di sisi bawah untuk mencegah loncatan tegangan tinggi.' },
+          terminals: { category: 'Konektor Sekrup', spec: 'NO/COM/NC & IN/DC-/DC+', title: 'Dua Blok Terminal Sekrup Biru 3-Pin', desc: 'Terminal sekrup kiri untuk beban AC/DC (NO, COM, NC) dan terminal sekrup kanan untuk catu daya 5V serta sinyal pemicu (IN, DC-, DC+).' },
+          smd_control: { category: 'Indikator & SMD', spec: 'LED1, LED2, Transistor & R1–R5', title: 'Komponen SMD Driver & LED Indikator', desc: 'Transistor penggerak kumparan, dioda freewheeling D1-D2, resistor pembatas R1-R5, LED hijau daya (LED1), dan LED merah status trigger (LED2).' },
+          optocoupler: { category: 'Isolasi & Trigger', spec: 'Optocoupler 4-Pin + Jumper L/H', title: 'Optocoupler Isolasi & Jumper High/Low Trigger', desc: 'Optocoupler memisahkan rangkaian kontrol mikroprosesor dari tegangan relay, disertai jumper 3-pin L/H untuk memilih mode pemicu Low atau High.' },
+          coil: { category: 'Elektromagnet', spec: 'Kumparan Tembaga 5V DC', title: 'Kumparan Lilitan Tembaga & Inti Besi', desc: 'Ratusan lilitan kawat tembaga berenamel mengelilingi inti besi lunak yang menghasilkan medan magnet saat mendapat sinyal trigger.' },
+          armature: { category: 'Sakelar Mekanis', spec: 'Kontak SPDT Perak-Nikel', title: 'Jangkar Magnetik (Armature) & Kontak SPDT', desc: 'Tuas logam berpegas yang tertarik oleh medan magnet kumparan untuk memindahkan hubungan pin Common (COM) dari Normally Close (NC) ke Normally Open (NO).' },
+          relay_cover: { category: 'Isolasi Tegangan Tinggi', spec: 'SONGLE SRD-05VDC-SL-C', title: 'Rumah Biru Relay SONGLE SRD-05VDC-SL-C', desc: 'Casing tertutup biru merek SONGLE dengan rating 10A 250VAC / 10A 125VAC / 10A 30VDC / 10A 28VDC yang mengisolasi beban listrik tegangan tinggi.' }
+        }
+      },
+      buzzer: {
+        id: 'buzzer',
+        category: 'actuator',
+        catLabel: 'Aktuator',
+        name: 'Buzzer Piezo Aktif 5V',
+        shortDesc: 'Aktuator akustik 5V DC bertabung hitam dengan segel stiker putih REMOVE SEAL AFTER WASHING (+), diafragma kuningan PZT, dan osilator internal.',
+        camPos: new THREE.Vector3(2.5, 2.3, 3.2),
+        camTarget: new THREE.Vector3(0, 1.35, 0),
+        parts: {
+          housing: { category: 'Ruang Resonansi', spec: 'Tabung ABS + Segel Putih', title: 'Tabung Akustik Hitam & Segel REMOVE SEAL', desc: 'Ruang resonansi Helmholtz berwarna hitam dengan stiker segel pelindung putih bertuliskan biru REMOVE SEAL AFTER WASHING dan tanda polaritas positif (+).' },
+          piezo_plate: { category: 'Diafragma Suara', spec: 'Pelat Kuningan + Keramik PZT', title: 'Diafragma Kuningan & Cakram Piezoelektrik', desc: 'Pelat logam kuningan tipis berlapis keramik piezoelektrik yang melentur bolak-balik pada frekuensi ~2.3 kHz untuk menghasilkan bunyi bip nyaring.' },
+          osc_pcb: { category: 'Rangkaian Penggerak', spec: 'PCB Osilator 5V DC + 2 Pin', title: 'Papan Osilator Internal & Pin Terminal', desc: 'Sirkuit osilator transistor mini di dasar tabung dengan jalur tembaga dan dua titik solder pin terminal positif (+) dan negatif (-).' }
+        }
+      }
+    };
+
+    // =========================================================================
+    // 2. PROCEDURAL TEXTURES
+    // =========================================================================
+    function makeCanvasTex(w, h, drawFn) {
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      drawFn(ctx, w, h);
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 8;
+      return t;
+    }
+
+    function drawSolderPad(ctx, x, y, rOuter = 16, rInner = 6) {
+      ctx.fillStyle = '#d4af37';
+      ctx.beginPath(); ctx.arc(x, y, rOuter, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath(); ctx.arc(x, y, rOuter * 0.72, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath(); ctx.arc(x, y, rInner, 0, Math.PI * 2); ctx.fill();
+    }
+
+    const texHCSR04Front = makeCanvasTex(1024, 455, (ctx, w, h) => {
+      ctx.fillStyle = '#07489e'; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 4;
+      [210, 814].forEach((cx) => { ctx.beginPath(); ctx.arc(cx, 212, 176, 0, Math.PI * 2); ctx.stroke(); });
+      ctx.strokeRect(445, 48, 134, 60);
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 30px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('HC-SR04', w / 2, 230);
+      ctx.font = 'bold 32px Inter, sans-serif';
+      ctx.fillText('T', 100, 415); ctx.fillText('R', w - 100, 415);
+      ctx.strokeRect(382, 380, 260, 55);
+      ctx.font = 'bold 20px Inter, sans-serif';
+      ['Vcc', 'Trig', 'Echo', 'GND'].forEach((lbl, i) => {
+        const px = 415 + i * 64;
+        ctx.save(); ctx.translate(px + 6, 370); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'left';
+        ctx.fillText(lbl, 0, 0); ctx.restore();
+        drawSolderPad(ctx, px, 408, 16, 7);
+        ctx.fillStyle = '#f8fafc';
+      });
+      [[48, 48], [w - 48, 48], [48, h - 48], [w - 48, h - 48]].forEach(([hx, hy]) => {
+        ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.arc(hx, hy, 26, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#070b14'; ctx.beginPath(); ctx.arc(hx, hy, 17, 0, Math.PI * 2); ctx.fill();
+      });
+    });
+
+    const texHCSR04Back = makeCanvasTex(1024, 455, (ctx, w, h) => {
+      drawPCBBack(ctx, w, h, { bg: '#064694', pour: '#0a56ad', trace: '#3f97ee', tw: 6,
+        pads: [[170,212],[250,212],[774,212],[854,212],[415,408,14],[479,408,14],[543,408,14],[607,408,14],[470,110,10],[550,110,10],[300,300,8],[330,300,8]],
+        vias: [[105,165],[185,165],[220,120],[65,290],[185,290],[210,355],[435,290],[585,290],[700,330]],
+        holes: [],
+        traces: [
+          [[170,212],[170,165],[105,165]], [[250,212],[250,120],[220,120]], [[774,212],[774,330],[700,330]], [[854,212],[854,290],[920,290]],
+          [[45,165],[185,165],[220,120]], [[65,290],[185,290],[210,355]], [[415,408],[415,310],[435,290]], [[479,408],[479,290]],
+          [[543,408],[543,290]], [[607,408],[607,310],[585,290]], [[470,110],[470,200],[479,290]], [[550,110],[550,200],[543,290]],
+          [[300,300],[330,300],[435,290]], [[700,330],[585,290]]
+        ],
+        texts: [['U1',105,132,20],['Y1',510,78,20],['U2',525,160,20],['U3',912,86,20],['Gnd',415,360,18,-Math.PI/2],['Echo',479,360,18,-Math.PI/2],['Trig',543,360,18,-Math.PI/2],['Vcc',607,360,18,-Math.PI/2]]
+      });
+    });
+
+    const texMeshScreen = makeCanvasTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = '#18202c'; ctx.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 12) {
+        for (let x = 0; x < w; x += 12) {
+          ctx.fillStyle = '#cbd5e1'; ctx.fillRect(x, y + 2, 12, 4);
+          ctx.fillStyle = '#94a3b8'; ctx.fillRect(x + 2, y, 4, 12);
+        }
+      }
+    });
+
+    const texHW201Front = makeCanvasTex(512, 1024, (ctx, w, h) => {
+      ctx.fillStyle = '#064796'; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#1264c7'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(150, 120); ctx.lineTo(150, 420); ctx.moveTo(360, 120); ctx.lineTo(360, 520); ctx.stroke();
+      ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 4;
+      ctx.strokeRect(90, 35, 130, 85); ctx.strokeRect(290, 35, 130, 85);
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 42px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('HW-201', w / 2, 225);
+      ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.arc(w / 2, 745, 58, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#070b14'; ctx.beginPath(); ctx.arc(w / 2, 745, 42, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 34px Inter, sans-serif';
+      ctx.fillText('OUT  GND  VCC', w / 2, 875);
+      ctx.strokeRect(95, 895, 322, 95);
+    });
+
+    // Sisi belakang PCB realistis: solder mask, tembaga (pour), jalur, via, pad solder berkilau, lubang, silkscreen.
+    // Koordinat sisi belakang sudah dicerminkan (dibaca dari belakang).
+    function drawPCBBack(ctx, w, h, o) {
+      ctx.fillStyle = o.bg; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = o.pour; ctx.fillRect(16, 16, w - 32, h - 32);
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      const path = (pts) => { ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); };
+      // celah isolasi di sekitar jalur dan pad (clearance)
+      ctx.strokeStyle = o.bg; ctx.lineWidth = o.tw + 12; o.traces.forEach(path);
+      ctx.fillStyle = o.bg;
+      [...o.pads, ...o.vias.map(([x, y]) => [x, y, 7]), ...o.holes.map(([x, y]) => [x, y, 24])].forEach(([x, y, r = 15]) => { ctx.beginPath(); ctx.arc(x, y, r + 11, 0, Math.PI * 2); ctx.fill(); });
+      // jalur tembaga
+      ctx.strokeStyle = o.trace; ctx.lineWidth = o.tw; o.traces.forEach(path);
+      // via
+      o.vias.forEach(([x, y]) => {
+        ctx.fillStyle = o.trace; ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0b1220'; ctx.beginPath(); ctx.arc(x, y, 2.6, 0, Math.PI * 2); ctx.fill();
+      });
+      // pad solder: bulatan timah mengilap + ujung kaki komponen
+      o.pads.forEach(([x, y, r = 15]) => {
+        const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.1, x, y, r);
+        g.addColorStop(0, '#ffffff'); g.addColorStop(0.45, '#d5dbe3'); g.addColorStop(1, '#7c8696');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(15,23,42,0.45)'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = '#9aa4b2'; ctx.beginPath(); ctx.arc(x, y, r * 0.28, 0, Math.PI * 2); ctx.fill();
+      });
+      // lubang pemasangan (mounting hole)
+      o.holes.forEach(([x, y]) => {
+        ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.arc(x, y, 24, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#05080f'; ctx.beginPath(); ctx.arc(x, y, 15, 0, Math.PI * 2); ctx.fill();
+      });
+      // silkscreen
+      ctx.fillStyle = '#f8fafc';
+      o.texts.forEach(([t, x, y, sz = 22, rot = 0]) => {
+        ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.font = `bold ${sz}px JetBrains Mono, monospace`; ctx.textAlign = 'center'; ctx.fillText(t, 0, 0); ctx.restore();
+      });
+    }
+
+    const texHW201Back = makeCanvasTex(512, 1024, (ctx, w, h) => {
+      drawPCBBack(ctx, w, h, { bg: '#064694', pour: '#0a56ad', trace: '#3f97ee', tw: 5,
+        pads: [[333,170],[381,170],[133,170],[181,170],[130,575],[154,505],[178,575],[156,950,14],[256,950,14],[356,950,14],[256,420,9],[330,420,9],[190,350,9]],
+        vias: [[300,262],[215,290],[230,380],[200,700],[110,640],[400,450]],
+        holes: [[256,745]],
+        traces: [
+          [[381,170],[381,300],[330,350],[330,420]], [[333,170],[333,230],[300,262]],
+          [[133,170],[133,300],[190,350]], [[181,170],[181,260],[215,290]],
+          [[154,505],[154,420],[230,380]], [[130,575],[130,650],[200,700]], [[178,575],[225,575],[256,545],[256,420]],
+          [[156,950],[156,830],[110,790],[110,640]], [[256,950],[256,860],[256,800],[190,740],[190,640]],
+          [[356,950],[356,780],[400,740],[400,450]], [[190,350],[256,420]]
+        ],
+        texts: [['VCC',156,905],['GND',256,905],['OUT',356,905],['MH-Sensor-Series',w/2+90,430,22,-Math.PI/2],['Flying-Fish',w/2+60,430,22,-Math.PI/2],['IR-RX',157,110,18],['IR-TX',357,110,18],['VR1',154,455,18]]
+      });
+    });
+
+    const texLDRFront = makeCanvasTex(512, 1024, (ctx, w, h) => {
+      ctx.fillStyle = '#064a9c'; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#0d5bb8'; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(205, 85); ctx.lineTo(140, 260); ctx.lineTo(140, 380);
+      ctx.moveTo(305, 85); ctx.lineTo(370, 260); ctx.lineTo(370, 380);
+      ctx.stroke();
+      drawSolderPad(ctx, 105, 72, 24, 10);
+      drawSolderPad(ctx, w - 105, 72, 24, 10);
+      ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 3.5;
+      ctx.strokeRect(148, 22, 216, 210);
+      ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.arc(w / 2, 710, 52, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#070b14'; ctx.beginPath(); ctx.arc(w / 2, 710, 36, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 23px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('DO-LED', 105, 622); ctx.fillText('PWR-LED', 405, 622);
+      ctx.font = 'bold 25px Inter, sans-serif';
+      ctx.fillText('AO   DO   GND   VCC', w / 2, 875);
+      ctx.strokeRect(72, 895, 368, 95);
+    });
+
+    const texLDRBack = makeCanvasTex(512, 1024, (ctx, w, h) => {
+      drawPCBBack(ctx, w, h, { bg: '#064187', pour: '#0a519f', trace: '#3f93e8', tw: 5,
+        pads: [[216,170],[296,170],[147,450],[135,500],[159,500],[106,950,14],[206,950,14],[306,950,14],[406,950,14],[256,330,9],[330,330,9]],
+        vias: [[250,250],[190,380],[330,400],[420,600],[90,640]],
+        holes: [[256,710]],
+        traces: [
+          [[216,170],[216,250],[250,250],[256,330]], [[296,170],[296,260],[330,330]],
+          [[147,450],[147,380],[190,380]], [[135,500],[135,560],[90,600],[90,640]], [[159,500],[200,500],[256,460],[256,330]],
+          [[106,950],[106,820],[60,780],[60,300]], [[206,950],[206,780],[170,740],[170,600],[135,560]],
+          [[306,950],[306,800],[360,760],[420,700],[420,600]], [[406,950],[406,760],[455,720],[455,420],[330,330]]
+        ],
+        texts: [['VCC',106,905,20],['GND',206,905,20],['DO',306,905,20],['AO',406,905,20],['LDR',256,110,18],['VR1',147,405,18]]
+      });
+    });
+
+    const texLDRFace = makeCanvasTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = '#f1f5f9'; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#c2410c'; ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      for (let i = 0; i <= 8; i++) {
+        const y = 36 + i * 23;
+        const x = i % 2 === 0 ? 45 : w - 45;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    });
+
+    const texNTC103 = makeCanvasTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = '#090d14'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 64px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+      ctx.fillText('103', w / 2, h / 2 + 22);
+    });
+
+    const texSG90Label = makeCanvasTex(512, 320, (ctx, w, h) => {
+      ctx.fillStyle = '#062678'; ctx.fillRect(0, 0, w, h);
+      const sx = 34, sy = 26, sw = w - 68, sh = h - 52;
+      ctx.fillStyle = '#090c12'; ctx.fillRect(sx, sy, sw, sh);
+      ctx.strokeStyle = '#f5f0c8'; ctx.lineWidth = 5;
+      ctx.strokeRect(sx + 8, sy + 8, sw - 16, sh - 16);
+      ctx.fillStyle = '#f5f0c8'; ctx.fillRect(sx + 18, sy + 104, sw - 36, 86);
+      ctx.fillStyle = '#090c12'; ctx.font = 'bold 34px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('Micro Servo', w / 2, sy + 142); ctx.fillText('9g', w / 2, sy + 178);
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 38px Inter, sans-serif';
+      ctx.fillText('SG90', w / 2, sy + 236);
+    });
+
+    const texRelayTop = makeCanvasTex(512, 512, (ctx, w, h) => {
+      ctx.fillStyle = '#1b5fd4'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'italic bold 32px Georgia, serif'; ctx.textAlign = 'left';
+      ctx.fillText('SONGLE', 195, 98);
+      ctx.font = 'bold 27px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+      ctx.fillText('10A 250VAC  10A 125VAC', w / 2, 278);
+      ctx.fillText('10A 30VDC   10A 28VDC', w / 2, 330);
+      ctx.font = 'bold 31px JetBrains Mono, monospace';
+      ctx.fillText('SRD-05VDC-SL-C', w / 2, 412);
+    });
+
+    const texRelayPCBRedFront = makeCanvasTex(1024, 480, (ctx, w, h) => {
+      ctx.fillStyle = '#a81c22'; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#c4272e'; ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(140, 120); ctx.lineTo(260, 120);
+      ctx.moveTo(140, 240); ctx.lineTo(260, 240);
+      ctx.moveTo(140, 360); ctx.lineTo(260, 360);
+      ctx.moveTo(640, 120); ctx.lineTo(860, 120);
+      ctx.moveTo(640, 240); ctx.lineTo(860, 240);
+      ctx.moveTo(640, 360); ctx.lineTo(860, 360);
+      ctx.stroke();
+
+      [[42, 42], [w - 42, 42], [42, h - 42], [w - 42, h - 42]].forEach(([hx, hy]) => {
+        ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.arc(hx, hy, 25, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#070b14'; ctx.beginPath(); ctx.arc(hx, hy, 16, 0, Math.PI * 2); ctx.fill();
+      });
+
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 21px Inter, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('HW-803', 135, 36);
+      ctx.font = 'bold 24px Inter, sans-serif';
+      ctx.fillText('1 Relay   Module', 205, 434);
+      ctx.fillText('high/low   level  trigger', 205, 464);
+
+      ctx.save(); ctx.font = 'bold 18px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+      ctx.translate(22, 120); ctx.rotate(-Math.PI / 2); ctx.fillText('NO', 0, 0); ctx.restore();
+      ctx.save(); ctx.font = 'bold 18px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+      ctx.translate(22, 240); ctx.rotate(-Math.PI / 2); ctx.fillText('COM', 0, 0); ctx.restore();
+      ctx.save(); ctx.font = 'bold 18px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+      ctx.translate(22, 360); ctx.rotate(-Math.PI / 2); ctx.fillText('NC', 0, 0); ctx.restore();
+
+      ctx.save(); ctx.font = 'bold 19px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+      ctx.translate(w - 18, 120); ctx.rotate(-Math.PI / 2); ctx.fillText('IN', 0, 0); ctx.restore();
+      ctx.save(); ctx.font = 'bold 19px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+      ctx.translate(w - 18, 240); ctx.rotate(-Math.PI / 2); ctx.fillText('DC-', 0, 0); ctx.restore();
+      ctx.save(); ctx.font = 'bold 19px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+      ctx.translate(w - 18, 360); ctx.rotate(-Math.PI / 2); ctx.fillText('DC+', 0, 0); ctx.restore();
+    });
+
+    const texRelayPCBRedBack = makeCanvasTex(1024, 480, (ctx, w, h) => {
+      drawPCBBack(ctx, w, h, { bg: '#9e191f', pour: '#ae1e25', trace: '#ec5b60', tw: 9,
+        pads: [[130,120,20],[130,240,20],[130,360,20],[894,120,20],[894,240,20],[894,360,20],[560,150,16],[560,330,16],[660,150,16],[660,330,16],[610,240,16],[790,140,11],[790,200,11],[860,140,11],[860,200,11],[330,420,12],[370,420,12],[410,420,12]],
+        vias: [[445,240],[295,85],[295,395],[720,240],[500,300]],
+        holes: [[60,60],[964,60],[60,420],[964,420]],
+        traces: [
+          [[130,120],[295,120],[295,85]], [[130,240],[445,240],[560,150]], [[130,360],[295,360],[295,395]],
+          [[560,330],[500,300],[445,240]], [[660,150],[720,240],[660,330]], [[610,240],[720,240]],
+          [[894,120],[860,140]], [[894,240],[790,200]], [[894,360],[790,300],[790,200]], [[860,200],[860,300]], [[790,140],[740,100],[660,150]],
+          [[330,420],[330,330],[560,330]], [[370,420],[370,300],[445,240]], [[410,420],[410,360],[500,300]]
+        ],
+        texts: [['NO',130,85,22],['COM',130,205,22],['NC',130,325,22],['IN',894,85,22],['DC-',894,205,22],['DC+',894,325,22],['L H',370,455,20]]
+      });
+    });
+
+    const texBuzzerSeal = makeCanvasTex(512, 512, (ctx, w, h) => {
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#2563eb'; ctx.fillStyle = '#2563eb'; ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.arc(w / 2, 110, 44, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(w / 2 - 22, 110); ctx.lineTo(w / 2 + 22, 110);
+      ctx.moveTo(w / 2, 88); ctx.lineTo(w / 2, 132); ctx.stroke();
+      ctx.font = 'bold 34px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('REMOVE', w / 2, 230); ctx.fillText('SEAL', w / 2, 280);
+      ctx.fillText('AFTER', w / 2, 330); ctx.fillText('WASHING', w / 2, 380);
+    });
+
+    const texBuzzerBottomPCB = makeCanvasTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = '#15803d'; ctx.fillRect(0, 0, w, h);
+      drawSolderPad(ctx, 74, h / 2, 22, 8);
+      drawSolderPad(ctx, w - 74, h / 2, 22, 8);
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 28px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+      ctx.fillText('+', 74, h / 2 - 32); ctx.fillText('-', w - 74, h / 2 - 32);
+    });
+
+    // Tekstur PCB mikrofon: pad solder tepat di bawah dua pin (x = ±0.18 pada radius 0.54).
+    // Pemetaan UV tutup silinder: baris kanvas = (0.5 + x/(2r))*h, kolom kanvas = (0.5 - y/(2r))*w.
+    const texMicPCB = makeCanvasTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = '#15803d'; ctx.fillRect(0, 0, w, h);
+      const rowOf = (x) => (0.5 + x / (2 * 0.54)) * h;
+      const padPlus = rowOf(-0.18), padMinus = rowOf(0.18);
+      drawSolderPad(ctx, w / 2, padPlus, 22, 8);
+      drawSolderPad(ctx, w / 2, padMinus, 22, 8);
+      ctx.save();
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 26px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+      ctx.translate(w / 2 - 44, padPlus); ctx.rotate(-Math.PI / 2); ctx.fillText('+', 0, 0); ctx.restore();
+      ctx.save();
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 26px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+      ctx.translate(w / 2 - 44, padMinus); ctx.rotate(-Math.PI / 2); ctx.fillText('-', 0, 0); ctx.restore();
+    });
+
+    const texArduinoUno = makeCanvasTex(1024, 720, (ctx, w, h) => {
+      ctx.fillStyle = '#006875'; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#008c9e'; ctx.lineWidth = 5;
+      ctx.strokeRect(24, 24, w - 48, h - 48);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 46px Inter, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('UNO', 260, 192);
+      ctx.font = 'bold 22px Inter, sans-serif';
+      ctx.fillText('ARDUINO', 260, 222);
+      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(360, 290, 480, 140);
+      ctx.fillStyle = '#006875'; ctx.font = 'bold 22px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+      ctx.fillText('ATMEGA328P-PU', 600, 368);
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 22px JetBrains Mono, monospace';
+      ['D9 (PWM)', 'D3 (INT1)', 'D2 (INT0)'].forEach((lbl, idx) => ctx.fillText(lbl, 430 + idx * 145, 76));
+      ['+5V', 'GND', 'A0 (ADC)'].forEach((lbl, idx) => ctx.fillText(lbl, 450 + idx * 175, h - 62));
+    });
+
+    const texBenchPSU = makeCanvasTex(512, 320, (ctx, w, h) => {
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 6; ctx.strokeRect(10, 10, w - 20, h - 20);
+      ctx.fillStyle = '#020617'; ctx.fillRect(34, 34, 280, 110);
+      ctx.fillStyle = '#ef4444'; ctx.font = 'bold 44px JetBrains Mono, monospace'; ctx.textAlign = 'left';
+      ctx.fillText('05.00 V', 50, 84);
+      ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 34px JetBrains Mono, monospace';
+      ctx.fillText('12.0V LOAD', 50, 128);
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 22px Inter, sans-serif';
+      ctx.fillText('BENCH DC PSU', 336, 75);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '18px JetBrains Mono, monospace';
+      ctx.fillText('CH1: 5V LOGIC', 336, 110);
+      ctx.fillText('CH2: 12V LOAD', 336, 138);
+      ctx.fillStyle = '#ef4444'; ctx.font = 'bold 22px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+      ctx.fillText('+5V', 95, 292);
+      ctx.fillStyle = '#cbd5e1'; ctx.fillText('GND', 205, 292);
+      ctx.fillStyle = '#f59e0b'; ctx.fillText('+12V', 330, 292);
+      ctx.fillStyle = '#94a3b8'; ctx.fillText('LOAD-', 435, 292);
+    });
+
+    const texBreadboard = makeCanvasTex(512, 1024, (ctx, w, h) => {
+      ctx.fillStyle = '#f1f5f9'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#ef4444'; ctx.fillRect(42, 40, 8, h - 80);
+      ctx.fillStyle = '#2563eb'; ctx.fillRect(92, 40, 8, h - 80);
+      ctx.fillStyle = '#ef4444'; ctx.fillRect(w - 50, 40, 8, h - 80);
+      ctx.fillStyle = '#2563eb'; ctx.fillRect(w - 100, 40, 8, h - 80);
+      ctx.fillStyle = '#cbd5e1'; ctx.fillRect(w / 2 - 14, 20, 28, h - 40);
+      ctx.fillStyle = '#1e293b';
+      for (let y = 70; y < h - 60; y += 34) {
+        [66, 116, w - 74, w - 124].forEach((rx) => ctx.fillRect(rx - 5, y - 5, 10, 10));
+        for (let c = 0; c < 5; c++) {
+          ctx.fillRect(156 + c * 18 - 4, y - 4, 8, 8);
+          ctx.fillRect(w / 2 + 24 + c * 18 - 4, y - 4, 8, 8);
+        }
+      }
+    });
+
+    function texChipTop(name, sub) {
+      return makeCanvasTex(256, 128, (ctx, w, h) => {
+        ctx.fillStyle = '#14171d'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 26px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+        ctx.fillText(name, w / 2, 60);
+        ctx.fillStyle = '#94a3b8'; ctx.font = '18px JetBrains Mono, monospace';
+        ctx.fillText(sub, w / 2, 94);
+      });
+    }
+
+    // =========================================================================
+    // 3. THREE.JS SCENE, CAMERA, RENDERER & STUDIO LIGHTING
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x070b14);
+    scene.fog = new THREE.FogExp2(0x070b14, 0.015);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(3.2, 2.6, 4.2);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.85;
+
+    scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 0.85));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.8);
+    keyLight.position.set(5, 9, 6);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.bias = -0.0005;
+    scene.add(keyLight);
+
+    const backLight = new THREE.DirectionalLight(0xbae6fd, 1.0);
+    backLight.position.set(-4, -5, -6);
+    scene.add(backLight);
+
+    const rimLight = new THREE.SpotLight(0x38bdf8, 2.2, 25, Math.PI / 4, 0.5, 1);
+    rimLight.position.set(-5, 5, -5);
+    scene.add(rimLight);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 1.35, 0.2);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.065;
+    controls.minDistance = 1.4;
+    controls.maxDistance = 21.0;
+    controls.minPolarAngle = 0.02;
+    controls.maxPolarAngle = Math.PI - 0.02;
+
+    const gridHelper = new THREE.GridHelper(28, 56, 0x1e293b, 0x0f172a);
+    gridHelper.material.transparent = true;
+    gridHelper.material.opacity = 0.45;
+    scene.add(gridHelper);
+
+    const floorMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(36, 36),
+      new THREE.MeshStandardMaterial({ color: 0x070b14, roughness: 0.88, metalness: 0.12, transparent: true, opacity: 0.35, side: THREE.DoubleSide })
+    );
+    floorMesh.rotation.x = -Math.PI / 2;
+    floorMesh.position.y = -0.005;
+    floorMesh.receiveShadow = true;
+    scene.add(floorMesh);
+
+    const M = {
+      alu: new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.92, roughness: 0.22 }),
+      brass: new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.88, roughness: 0.25 }),
+      copper: new THREE.MeshStandardMaterial({ color: 0xb45309, metalness: 0.9, roughness: 0.28 }),
+      gold: new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.95, roughness: 0.18 }),
+      tin: new THREE.MeshStandardMaterial({ color: 0xdbeafe, metalness: 0.9, roughness: 0.25 }),
+      pzt: new THREE.MeshStandardMaterial({ color: 0xfef9c3, metalness: 0.05, roughness: 0.35 }),
+      blackPlastic: new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.65 }),
+      ceramicTan: new THREE.MeshStandardMaterial({ color: 0xb47b44, roughness: 0.45 }),
+      pcbBlueEdge: new THREE.MeshStandardMaterial({ color: 0x0a3d7a, roughness: 0.45 }),
+      pcbRedEdge: new THREE.MeshStandardMaterial({ color: 0x8f151b, roughness: 0.40 }),
+      clearEpoxy: new THREE.MeshPhysicalMaterial({
+        color: 0xe0f2fe, transparent: true, opacity: 0.36, roughness: 0.08, metalness: 0.05,
+        clearcoat: 1.0, clearcoatRoughness: 0.06, depthWrite: false, side: THREE.FrontSide
+      }),
+      irBlackEpoxy: new THREE.MeshPhysicalMaterial({
+        color: 0x0b0f19, transparent: true, opacity: 0.96, roughness: 0.1, metalness: 0.1,
+        clearcoat: 1.0, clearcoatRoughness: 0.08, depthWrite: true, side: THREE.FrontSide
+      }),
+      servoBlueTrans: new THREE.MeshPhysicalMaterial({
+        color: 0x09359c, transparent: true, opacity: 0.90, roughness: 0.14, metalness: 0.04,
+        clearcoat: 1.0, clearcoatRoughness: 0.08, depthWrite: true, side: THREE.FrontSide
+      }),
+      servoBlueSolid: new THREE.MeshPhysicalMaterial({
+        color: 0x062678, roughness: 0.18, metalness: 0.05, clearcoat: 0.9, clearcoatRoughness: 0.1
+      }),
+      relayBlue: new THREE.MeshStandardMaterial({ color: 0x1b5fd4, roughness: 0.32 }),
+      feltBlack: new THREE.MeshStandardMaterial({ color: 0x14171d, roughness: 0.95 }),
+      nylonGear: new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 })
+    };
+
+    function addSolderNodes(group, coords, zPos, radius = 0.052) {
+      coords.forEach(([x, y]) => {
+        const blob = new THREE.Mesh(new THREE.SphereGeometry(radius, 12, 10), M.tin);
+        blob.scale.set(1.0, 1.0, 0.55);
+        blob.position.set(x, y, zPos);
+        group.add(blob);
+      });
+    }
+
+    function createRightAngleHeader(group, pinXs, yBlock, zMount, bendBack = true) {
+      pinXs.forEach((px) => {
+        const blk = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.22), M.blackPlastic);
+        blk.position.set(px, yBlock, zMount);
+        group.add(blk);
+        const zDir = bendBack ? -0.56 : 0.56;
+        const curve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(px, yBlock + 0.18, zMount),
+          new THREE.Vector3(px, yBlock - 0.16, zMount),
+          new THREE.Vector3(px, yBlock - 0.16, zMount + zDir)
+        ]);
+        group.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 12, 0.025, 8, false), M.tin));
+      });
+    }
+
+    // =========================================================================
+    // 4. MODE 1 BUILDER: ALL 9 REALISTIC EXPLODABLE 3D COMPONENTS
+    // =========================================================================
+    const mode1Root = new THREE.Group();
+    scene.add(mode1Root);
+
+    let activeM1CompId = 'hcsr04';
+    let currentExplode = 0;
+    let targetExplode = 0;
+    let demoWorkActive = true;
+    let explodableList = [];
+    let m1InteractiveMeshes = [];
+    let m1PartGroups = {};
+    let m1DynamicUpdater = null;
+
+    function regPart(group, compId, partKey, basePos, explodeOffset, anchorPos, renderOrder = 0) {
+      group.position.copy(basePos);
+      mode1Root.add(group);
+      m1PartGroups[partKey] = group;
+
+      group.traverse((c) => {
+        if (c.isMesh) {
+          c.userData.compId = compId;
+          c.userData.partKey = partKey;
+          c.userData.partGroup = group;
+          c.renderOrder = renderOrder;
+          c.castShadow = renderOrder === 0;
+          c.receiveShadow = true;
+          m1InteractiveMeshes.push(c);
+        }
+      });
+
+      let line = null;
+      if (anchorPos) {
+        const geo = new THREE.BufferGeometry().setFromPoints([anchorPos.clone(), basePos.clone()]);
+        const mat = new THREE.LineDashedMaterial({ color: 0x38bdf8, dashSize: 0.07, gapSize: 0.05, transparent: true, opacity: 0 });
+        line = new THREE.Line(geo, mat);
+        line.computeLineDistances();
+        mode1Root.add(line);
+      }
+
+      explodableList.push({ group, basePos: basePos.clone(), explodeOffset: explodeOffset.clone(), line, anchorPos: anchorPos ? anchorPos.clone() : null });
+    }
+
+    function createSOIC(name, sub, pins, w, h) {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(w, h, 0.08),
+        [M.blackPlastic, M.blackPlastic, M.blackPlastic, M.blackPlastic, new THREE.MeshStandardMaterial({ map: texChipTop(name, sub), roughness: 0.4 }), M.blackPlastic]
+      );
+      g.add(body);
+      const perSide = pins / 2;
+      const step = (w * 0.82) / Math.max(1, perSide - 1);
+      for (let i = 0; i < perSide; i++) {
+        const lx = -w * 0.41 + i * step;
+        [-1, 1].forEach((dy) => {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.075, 0.035), M.tin);
+          leg.position.set(lx, dy * (h / 2 + 0.026), -0.01);
+          g.add(leg);
+        });
+      }
+      return g;
+    }
+
+    function createSMDPassive(isCap = false, code = '') {
+      const g = new THREE.Group();
+      let topMat = isCap ? M.ceramicTan : M.blackPlastic;
+      if (code) {
+        topMat = new THREE.MeshStandardMaterial({
+          map: makeCanvasTex(128, 64, (c, w, h) => {
+            c.fillStyle = '#111827'; c.fillRect(0, 0, w, h);
+            c.fillStyle = '#f8fafc'; c.font = 'bold 34px JetBrains Mono, monospace'; c.textAlign = 'center';
+            c.fillText(code, w / 2, h / 2 + 11);
+          }),
+          roughness: 0.45
+        });
+      }
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.065, 0.05), topMat);
+      const capL = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.068, 0.054), M.tin); capL.position.x = -0.045;
+      const capR = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.068, 0.054), M.tin); capR.position.x = 0.045;
+      g.add(body, capL, capR);
+      return g;
+    }
+
+    // ---- Aliran arus internal (muncul saat komponen dibuka & Uji Kerja On) ----
+    // Titik jalur = posisi grup bagian + offset lokal, jadi jalur ikut tertarik saat komponen dibongkar.
+    const FLOW_DEFS = {
+      hcsr04: { color: 0xfacc15, paths: [
+        [['header',-0.3,0.1,0],['pcb',-0.3,-0.2,0],['ics',-0.2,0,0],['piezo',-0.5,0,0]],
+        [['piezo',0.5,0,0],['ics',0.2,0,0],['pcb',0.3,-0.2,0],['header',0.3,0.1,0]] ] },
+      hw201: { color: 0xfacc15, paths: [
+        [['header',-0.3,0.1,0],['pcb',-0.34,-0.3,0],['ir_tx_die',0,0,0]],
+        [['ir_rx_die',0,0,0],['pcb',0.34,-0.3,0],['ics',0.1,0,0],['smd_leds',0.2,0,0]] ] },
+      ldr: { color: 0xfacc15, paths: [
+        [['pcb',-0.4,-0.3,0],['ldr_cds',-0.15,0,0],['ldr_cds',0.15,0,0],['trimpot',0,0,0],['smd_leds',0,0,0]] ] },
+      piezo: { color: 0xfacc15, paths: [
+        [['clamping_bolt',0,0,-0.5],['back_mass',0.3,0,0],['electrodes',0.4,0,0],['pzt_discs',0.4,0,0],['front_mass',0.4,0,0.3]],
+        [['front_mass',-0.4,0,0.3],['pzt_discs',-0.4,0,0],['electrodes',-0.4,0,0],['back_mass',-0.3,0,0]] ] },
+      ntc: { color: 0xfb923c, paths: [
+        [['leads',-0.12,-1.0,0],['leads',-0.12,0.8,0],['bead',-0.05,-0.1,0],['bead',0.05,-0.1,0],['leads',0.12,0.8,0],['leads',0.12,-1.0,0]] ] },
+      mic: { color: 0xfacc15, paths: [
+        [['diaphragm',0,0,0],['backplate',0,0,0],['jfet',-0.18,0,0],['jfet',-0.18,0,-0.75]],
+        [['jfet',0.18,0,-0.75],['jfet',0.18,0,0],['housing',0.5,0,0.3],['diaphragm',0.42,0,0]] ] },
+      servo: { color: 0xfacc15, paths: [
+        [['pot_pcb',-0.4,-0.5,0.1],['motor_dc',-0.26,-0.4,0],['motor_dc',-0.26,0.3,0],['gears',-0.24,0.52,0],['gears',0.30,0.64,0],['pot_pcb',0.30,0.1,0]] ] },
+      relay: { color: 0xfacc15, paths: [
+        [['terminals',-0.5,0,0.3],['coil',0,0,0],['optocoupler',0,0,0]],
+        [['terminals',0.5,0,0.3],['armature',0,0,0],['armature',0.6,0,0]] ] },
+      buzzer: { color: 0xfacc15, paths: [
+        [['osc_pcb',-0.23,0,0],['osc_pcb',0,0.05,0],['piezo_plate',0,0,0],['osc_pcb',0.23,0,0]] ] }
+    };
+    let m1Flow = null;
+    function buildFlow(compId) {
+      m1Flow = null;
+      const def = FLOW_DEFS[compId];
+      if (!def) return;
+      const PER = 12, dummy = new THREE.Object3D();
+      const mat = new THREE.MeshBasicMaterial({ color: def.color, transparent: true, opacity: 0, depthTest: false });
+      const flow = { paths: [], mat, mesh: null };
+      def.paths.forEach((pts) => {
+        const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(() => new THREE.Vector3())),
+          new THREE.LineBasicMaterial({ color: def.color, transparent: true, opacity: 0, depthTest: false }));
+        line.renderOrder = 998; mode1Root.add(line);
+        flow.paths.push({ pts, line });
+      });
+      flow.mesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.035, 8, 8), mat, PER * def.paths.length);
+      flow.mesh.renderOrder = 999; flow.mesh.frustumCulled = false; flow.dummy = dummy; flow.per = PER;
+      mode1Root.add(flow.mesh);
+      m1Flow = flow;
+    }
+    function updateFlow(t) {
+      if (!m1Flow) return;
+      const show = demoWorkActive ? Math.min(1, Math.max(0, (currentExplode - 0.12) / 0.35)) : 0;
+      m1Flow.mat.opacity = show;
+      const v = new THREE.Vector3(), tmp = [];
+      let k = 0;
+      m1Flow.paths.forEach((path) => {
+        tmp.length = 0;
+        path.pts.forEach(([key, x, y, z]) => {
+          const g = m1PartGroups[key];
+          tmp.push(g ? g.position.clone().add(v.set(x, y, z)) : new THREE.Vector3(x, y, z));
+        });
+        path.line.geometry.setFromPoints(tmp);
+        path.line.material.opacity = show * 0.35;
+        const seg = [], total = tmp.reduce((a, p, i) => { if (i === 0) return 0; const d = p.distanceTo(tmp[i - 1]); seg.push(d); return a + d; }, 0) || 1;
+        for (let i = 0; i < m1Flow.per; i++) {
+          let dist = (((i / m1Flow.per) + t * 0.22) % 1) * total, j = 0;
+          while (j < seg.length - 1 && dist > seg[j]) { dist -= seg[j]; j++; }
+          const f = Math.min(1, dist / (seg[j] || 1));
+          m1Flow.dummy.position.lerpVectors(tmp[j], tmp[j + 1], f);
+          m1Flow.dummy.scale.setScalar(0.8 + 0.5 * Math.sin(t * 6 + i));
+          m1Flow.dummy.updateMatrix();
+          m1Flow.mesh.setMatrixAt(k++, m1Flow.dummy.matrix);
+        }
+      });
+      m1Flow.mesh.instanceMatrix.needsUpdate = true;
+    }
+
+    function buildMode1Component(compId) {
+      while (mode1Root.children.length > 0) mode1Root.remove(mode1Root.children[0]);
+      explodableList = [];
+      m1InteractiveMeshes = [];
+      m1PartGroups = {};
+      m1DynamicUpdater = null;
+      m1Flow = null;
+      viewIsBack = false; flipAnim = null;
+      const flipBtn = document.getElementById('btn-flip-view');
+      if (flipBtn) flipBtn.textContent = '🔄 Putar ke Sisi Belakang';
+      activeM1CompId = compId;
+      const Y0 = 1.45;
+
+      if (compId === 'hcsr04') {
+        const pcb = new THREE.Group();
+        pcb.add(new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.95, 0.14), [
+          M.pcbBlueEdge, M.pcbBlueEdge, M.pcbBlueEdge, M.pcbBlueEdge,
+          new THREE.MeshStandardMaterial({ map: texHCSR04Front, roughness: 0.25 }),
+          new THREE.MeshStandardMaterial({ map: texHCSR04Back, roughness: 0.25 })
+        ]));
+        addSolderNodes(pcb, [[-0.42, -0.78], [-0.14, -0.78], [0.14, -0.78], [0.42, -0.78], [-1.30, 0.56], [-1.30, -0.56], [1.30, 0.56], [1.30, -0.56], [-0.28, 0.67], [0.28, 0.67]], -0.076, 0.052);
+        regPart(pcb, compId, 'pcb', new THREE.Vector3(0, Y0, 0), new THREE.Vector3(0, 0, 0), null);
+
+        const damper = new THREE.Group(), piezo = new THREE.Group(), cone = new THREE.Group(), shell = new THREE.Group();
+        [-1, 1].forEach((s) => {
+          const tx = s * 1.28;
+          const dDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 0.1, 32), M.blackPlastic);
+          dDisc.rotation.x = Math.PI / 2; dDisc.position.x = tx; damper.add(dDisc);
+          const pBrass = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.03, 32), M.brass);
+          pBrass.rotation.x = Math.PI / 2; pBrass.position.x = tx; piezo.add(pBrass);
+          const pCer = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.04, 32), M.pzt);
+          pCer.rotation.x = Math.PI / 2; pCer.position.set(tx, 0, 0.03); piezo.add(pCer);
+          const cPts = [new THREE.Vector2(0.08, 0), new THREE.Vector2(0.55, 0.35), new THREE.Vector2(0.58, 0.35), new THREE.Vector2(0.11, 0)];
+          const cGeo = new THREE.LatheGeometry(cPts, 32); cGeo.rotateX(Math.PI / 2);
+          const cMesh = new THREE.Mesh(cGeo, M.alu); cMesh.position.x = tx; cone.add(cMesh);
+          const sPts = [new THREE.Vector2(0.68, 0), new THREE.Vector2(0.74, 0.02), new THREE.Vector2(0.74, 1.0), new THREE.Vector2(0.64, 1.0), new THREE.Vector2(0.64, 0.92), new THREE.Vector2(0.68, 0.92)];
+          const sGeo = new THREE.LatheGeometry(sPts, 36); sGeo.rotateX(Math.PI / 2);
+          const sMesh = new THREE.Mesh(sGeo, M.alu); sMesh.position.x = tx; shell.add(sMesh);
+          const meshCap = new THREE.Mesh(new THREE.CircleGeometry(0.64, 32), new THREE.MeshStandardMaterial({ map: texMeshScreen, metalness: 0.85, roughness: 0.3 }));
+          meshCap.position.set(tx, 0, 0.95); shell.add(meshCap);
+        });
+
+        regPart(damper, compId, 'damper', new THREE.Vector3(0, Y0 + 0.05, 0.14), new THREE.Vector3(0, 0, 0.55), new THREE.Vector3(0, Y0 + 0.05, 0.07));
+        regPart(piezo, compId, 'piezo', new THREE.Vector3(0, Y0 + 0.05, 0.30), new THREE.Vector3(0, 0, 1.25), new THREE.Vector3(0, Y0 + 0.05, 0.07));
+        regPart(cone, compId, 'cone', new THREE.Vector3(0, Y0 + 0.05, 0.45), new THREE.Vector3(0, 0, 1.95), new THREE.Vector3(0, Y0 + 0.05, 0.07));
+        regPart(shell, compId, 'shell', new THREE.Vector3(0, Y0 + 0.05, 0.12), new THREE.Vector3(0, 0, 2.75), new THREE.Vector3(0, Y0 + 0.05, 0.07));
+
+        const crystal = new THREE.Group();
+        crystal.add(new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.16, 0.16), M.alu));
+        regPart(crystal, compId, 'crystal', new THREE.Vector3(0, Y0 + 0.67, 0.15), new THREE.Vector3(0, 0.55, 0.9), new THREE.Vector3(0, Y0 + 0.67, 0.07));
+
+        const header = new THREE.Group();
+        for (let i = 0; i < 4; i++) {
+          const px = (i - 1.5) * 0.28;
+          const blk = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.22, 0.22), M.blackPlastic);
+          blk.position.x = px; header.add(blk);
+          const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(px, 0, 0.16), new THREE.Vector3(px, 0, -0.14), new THREE.Vector3(px, -0.58, -0.14)]);
+          header.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 12, 0.025, 8, false), M.tin));
+        }
+        regPart(header, compId, 'header', new THREE.Vector3(0, Y0 - 0.78, -0.16), new THREE.Vector3(0, -0.65, -0.75), new THREE.Vector3(0, Y0 - 0.78, -0.07));
+
+        const ics = new THREE.Group();
+        const u1 = createSOIC('LM324', 'U1', 14, 0.62, 0.26); u1.position.set(1.74, 0.0, 0); u1.rotation.y = Math.PI;
+        const u2 = createSOIC('RCWL-9206', 'U2', 16, 0.72, 0.28); u2.position.set(0.04, 0.02, 0); u2.rotation.y = Math.PI;
+        const u3 = createSOIC('RCWL-9206', 'U3', 16, 0.72, 0.28); u3.position.set(-1.74, 0.0, 0); u3.rotation.set(0, Math.PI, Math.PI / 2);
+        ics.add(u1, u2, u3);
+        [false, true, false, true, false, true].forEach((isCap, idx) => {
+          const smd = createSMDPassive(isCap); smd.position.set(0.84, 0.50 - idx * 0.20, 0); ics.add(smd);
+        });
+        regPart(ics, compId, 'ics', new THREE.Vector3(0, Y0, -0.10), new THREE.Vector3(0, 0, -1.05), new THREE.Vector3(0, Y0, -0.07));
+
+        const waveRing = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.26, 32), new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.6 }));
+        mode1Root.add(waveRing);
+        m1DynamicUpdater = (t) => {
+          waveRing.visible = demoWorkActive;
+          const p = (t * 0.9) % 1;
+          waveRing.position.set(-1.28, Y0 + 0.05, shell.position.z + 1.05 + p * 2.2);
+          waveRing.scale.setScalar(1 + p * 2.5);
+          waveRing.material.opacity = Math.sin(p * Math.PI) * 0.65;
+        };
+      } else if (compId === 'hw201') {
+        const pcb = new THREE.Group();
+        pcb.add(new THREE.Mesh(new THREE.BoxGeometry(1.75, 3.4, 0.14), [
+          M.pcbBlueEdge, M.pcbBlueEdge, M.pcbBlueEdge, M.pcbBlueEdge,
+          new THREE.MeshStandardMaterial({ map: texHW201Front, roughness: 0.25 }),
+          new THREE.MeshStandardMaterial({ map: texHW201Back, roughness: 0.25 })
+        ]));
+        regPart(pcb, compId, 'pcb', new THREE.Vector3(0, Y0 + 0.2, 0), new THREE.Vector3(0, 0, 0), null);
+
+        const txDie = new THREE.Group();
+        [-0.08, 0.08].forEach((lx) => { const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.75, 10), M.tin); pin.position.set(lx, 0.1, 0); txDie.add(pin); });
+        const chipGaAs = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.05), new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xf43f5e, emissiveIntensity: 1.5 }));
+        chipGaAs.position.set(-0.08, 0.48, 0); txDie.add(chipGaAs);
+        regPart(txDie, compId, 'ir_tx_die', new THREE.Vector3(-0.34, Y0 + 1.85, 0.02), new THREE.Vector3(-0.35, 0.65, 0.45), new THREE.Vector3(-0.34, Y0 + 1.7, 0), 0);
+
+        const txCap = new THREE.Group();
+        const txCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.65, 24), M.clearEpoxy);
+        const txDome = new THREE.Mesh(new THREE.SphereGeometry(0.24, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), M.clearEpoxy); txDome.position.y = 0.325;
+        txCap.add(txCyl, txDome);
+        regPart(txCap, compId, 'ir_tx', new THREE.Vector3(-0.34, Y0 + 2.28, 0.02), new THREE.Vector3(-0.55, 1.35, 0.85), new THREE.Vector3(-0.34, Y0 + 1.7, 0), 10);
+
+        const rxDie = new THREE.Group();
+        [-0.08, 0.08].forEach((lx) => { const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.75, 10), M.tin); pin.position.set(lx, 0.1, 0); rxDie.add(pin); });
+        regPart(rxDie, compId, 'ir_rx_die', new THREE.Vector3(0.34, Y0 + 1.85, 0.02), new THREE.Vector3(0.35, 0.65, 0.45), new THREE.Vector3(0.34, Y0 + 1.7, 0), 0);
+
+        const rxCap = new THREE.Group();
+        const rxCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.65, 24), M.irBlackEpoxy);
+        const rxDome = new THREE.Mesh(new THREE.SphereGeometry(0.24, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), M.irBlackEpoxy); rxDome.position.y = 0.325;
+        rxCap.add(rxCyl, rxDome);
+        regPart(rxCap, compId, 'ir_rx', new THREE.Vector3(0.34, Y0 + 2.28, 0.02), new THREE.Vector3(0.55, 1.35, 0.85), new THREE.Vector3(0.34, Y0 + 1.7, 0), 10);
+
+        const lm393 = createSOIC('LM393', 'TI', 8, 0.36, 0.46);
+        regPart(lm393, compId, 'lm393', new THREE.Vector3(-0.36, Y0 + 0.15, 0.11), new THREE.Vector3(-0.55, 0, 0.85), new THREE.Vector3(-0.36, Y0 + 0.15, 0.07));
+
+        const trimpot = new THREE.Group();
+        trimpot.add(new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.58, 0.24), M.relayBlue));
+        const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.26, 20), M.alu); dial.rotation.x = Math.PI / 2; trimpot.add(dial);
+        regPart(trimpot, compId, 'trimpot', new THREE.Vector3(0.35, Y0 + 0.05, 0.19), new THREE.Vector3(0.55, 0, 0.95), new THREE.Vector3(0.35, Y0 + 0.05, 0.07));
+
+        const smdLeds = new THREE.Group();
+        const outLedMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 1.5 });
+        const led1 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 0.06), outLedMat); led1.position.set(-0.52, -0.58, 0.03);
+        const led2 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 0.06), outLedMat); led2.position.set(0.52, -0.68, 0.03);
+        smdLeds.add(led1, led2);
+        createRightAngleHeader(smdLeds, [-0.31, 0, 0.31], -1.62, 0.11, true);
+        regPart(smdLeds, compId, 'smd_leds', new THREE.Vector3(0, Y0 + 0.2, 0.08), new THREE.Vector3(0, -0.25, 0.65), new THREE.Vector3(0, Y0 + 0.2, 0.07));
+
+        m1DynamicUpdater = (t) => {
+          outLedMat.emissiveIntensity = demoWorkActive ? (Math.sin(t * 6) > 0 ? 2.2 : 0.4) : 0.0;
+          chipGaAs.material.emissiveIntensity = demoWorkActive ? 2.0 : 0.0;
+        };
+      } else if (compId === 'ldr') {
+        const pcb = new THREE.Group();
+        pcb.add(new THREE.Mesh(new THREE.BoxGeometry(1.78, 3.4, 0.14), [
+          M.pcbBlueEdge, M.pcbBlueEdge, M.pcbBlueEdge, M.pcbBlueEdge,
+          new THREE.MeshStandardMaterial({ map: texLDRFront, roughness: 0.25 }),
+          new THREE.MeshStandardMaterial({ map: texLDRBack, roughness: 0.25 })
+        ]));
+        createRightAngleHeader(pcb, [-0.46, -0.155, 0.155, 0.46], -1.62, 0.18, true);
+        regPart(pcb, compId, 'pcb', new THREE.Vector3(0, Y0 + 0.2, 0), new THREE.Vector3(0, 0, 0), null);
+
+        const ldrCds = new THREE.Group();
+        const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.09, 28), [M.brass, new THREE.MeshStandardMaterial({ map: texLDRFace, roughness: 0.3 }), M.pzt]);
+        disc.rotation.x = Math.PI * 0.35; disc.position.set(0, 0.12, 0.16);
+        ldrCds.add(disc);
+        regPart(ldrCds, compId, 'ldr_cds', new THREE.Vector3(0, Y0 + 1.85, 0.05), new THREE.Vector3(0, 0.75, 0.65), new THREE.Vector3(0, Y0 + 1.65, 0.07), 0);
+
+        const ldrCap = new THREE.Group();
+        const capMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.07, 28), M.clearEpoxy);
+        capMesh.rotation.x = Math.PI * 0.35; capMesh.position.set(0, 0.15, 0.23);
+        ldrCap.add(capMesh);
+        regPart(ldrCap, compId, 'ldr_cap', new THREE.Vector3(0, Y0 + 1.85, 0.05), new THREE.Vector3(0, 1.15, 1.35), new THREE.Vector3(0, Y0 + 1.65, 0.07), 10);
+
+        const lm393 = createSOIC('LM393', 'ST', 8, 0.38, 0.48);
+        regPart(lm393, compId, 'lm393', new THREE.Vector3(-0.38, Y0 + 0.42, 0.11), new THREE.Vector3(-0.55, 0, 0.85), new THREE.Vector3(-0.38, Y0 + 0.42, 0.07));
+
+        const trimpot = new THREE.Group();
+        trimpot.add(new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.56, 0.24), M.relayBlue));
+        const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.26, 20), M.alu); dial.rotation.x = Math.PI / 2;
+        trimpot.add(dial);
+        regPart(trimpot, compId, 'trimpot', new THREE.Vector3(0.38, Y0 + 0.40, 0.19), new THREE.Vector3(0.55, 0, 0.95), new THREE.Vector3(0.38, Y0 + 0.40, 0.07));
+
+        const smdLeds = new THREE.Group();
+        const doLedMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 1.6 });
+        const pwrLedMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 1.8 });
+        const doLed = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.09, 0.055), doLedMat); doLed.position.set(-0.52, -0.68, 0.025);
+        const pwrLed = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.09, 0.055), pwrLedMat); pwrLed.position.set(0.52, -0.68, 0.025);
+        smdLeds.add(doLed, pwrLed);
+        regPart(smdLeds, compId, 'smd_leds', new THREE.Vector3(0, Y0 + 0.2, 0.08), new THREE.Vector3(0, -0.20, 0.65), new THREE.Vector3(0, Y0 + 0.2, 0.07));
+
+        m1DynamicUpdater = (t) => {
+          doLedMat.emissiveIntensity = demoWorkActive ? (Math.sin(t * 4) > 0 ? 2.2 : 0.3) : 0.0;
+          pwrLedMat.emissiveIntensity = demoWorkActive ? 1.8 : 0.0;
+        };
+      } else if (compId === 'piezo') {
+        const frontMass = new THREE.Group();
+        const fPts = [new THREE.Vector2(0.16, 0), new THREE.Vector2(0.95, 0), new THREE.Vector2(0.95, 0.32), new THREE.Vector2(0.62, 0.68), new THREE.Vector2(0.16, 0.68)];
+        const fGeo = new THREE.LatheGeometry(fPts, 40); fGeo.rotateX(Math.PI / 2);
+        frontMass.add(new THREE.Mesh(fGeo, M.alu));
+        regPart(frontMass, compId, 'front_mass', new THREE.Vector3(0, Y0, 0.35), new THREE.Vector3(0, 0, 1.35), new THREE.Vector3(0, Y0, 0));
+
+        const pztDiscs = new THREE.Group();
+        [-0.08, 0.08].forEach((dz) => {
+          const rPts = [new THREE.Vector2(0.22, dz - 0.055), new THREE.Vector2(0.62, dz - 0.055), new THREE.Vector2(0.62, dz + 0.055), new THREE.Vector2(0.22, dz + 0.055)];
+          const rGeo = new THREE.LatheGeometry(rPts, 36); rGeo.rotateX(Math.PI / 2);
+          pztDiscs.add(new THREE.Mesh(rGeo, M.pzt));
+        });
+        regPart(pztDiscs, compId, 'pzt_discs', new THREE.Vector3(0, Y0, 0.12), new THREE.Vector3(0, 0, 0.45), new THREE.Vector3(0, Y0, 0));
+
+        const electrodes = new THREE.Group();
+        const redMat = new THREE.MeshStandardMaterial({ color: 0xef4444, metalness: 0.4, roughness: 0.3 });
+        [-0.145, 0.0].forEach((ez) => {
+          const ePts = [new THREE.Vector2(0.22, ez - 0.015), new THREE.Vector2(0.66, ez - 0.015), new THREE.Vector2(0.66, ez + 0.015), new THREE.Vector2(0.22, ez + 0.015)];
+          const eGeo = new THREE.LatheGeometry(ePts, 36); eGeo.rotateX(Math.PI / 2);
+          electrodes.add(new THREE.Mesh(eGeo, redMat));
+        });
+        regPart(electrodes, compId, 'electrodes', new THREE.Vector3(0, Y0, 0.12), new THREE.Vector3(0, 0.48, 0.45), new THREE.Vector3(0, Y0, 0));
+
+        const backMass = new THREE.Group();
+        const bPts = [new THREE.Vector2(0.16, 0), new THREE.Vector2(0.60, 0), new THREE.Vector2(0.60, 0.52), new THREE.Vector2(0.26, 0.52), new THREE.Vector2(0.26, 0.35), new THREE.Vector2(0.16, 0.35)];
+        const bGeo = new THREE.LatheGeometry(bPts, 40); bGeo.rotateX(-Math.PI / 2);
+        backMass.add(new THREE.Mesh(bGeo, M.alu));
+        regPart(backMass, compId, 'back_mass', new THREE.Vector3(0, Y0, -0.05), new THREE.Vector3(0, 0, -0.65), new THREE.Vector3(0, Y0, 0));
+
+        const bolt = new THREE.Group();
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.35, 24), M.tin); shaft.rotation.x = Math.PI / 2; shaft.position.z = 0.25;
+        const head = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.18, 6), M.tin); head.rotation.x = Math.PI / 2; head.position.z = -0.45;
+        bolt.add(shaft, head);
+        regPart(bolt, compId, 'clamping_bolt', new THREE.Vector3(0, Y0, 0), new THREE.Vector3(0, 0, -1.45), new THREE.Vector3(0, Y0, 0));
+
+        m1DynamicUpdater = (t) => {
+          if (!demoWorkActive) return;
+          const vib = Math.sin(t * 42) * 0.018;
+          frontMass.position.z = 0.35 + currentExplode * 1.35 + vib;
+        };
+      } else if (compId === 'ntc') {
+        const bead = new THREE.Group();
+        const beadMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.4, metalness: 0.7, roughness: 0.25 });
+        bead.add(new THREE.Mesh(new THREE.SphereGeometry(0.22, 24, 24), beadMat));
+        regPart(bead, compId, 'bead', new THREE.Vector3(0, Y0 + 0.85, 0), new THREE.Vector3(0, 0.35, 0), new THREE.Vector3(0, Y0 + 0.85, 0));
+
+        const epoxy = new THREE.Group();
+        const drop = new THREE.Mesh(new THREE.SphereGeometry(0.36, 32, 32), new THREE.MeshStandardMaterial({ map: texNTC103, roughness: 0.15, metalness: 0.05 }));
+        drop.scale.set(1.0, 1.15, 0.75); epoxy.add(drop);
+        regPart(epoxy, compId, 'epoxy', new THREE.Vector3(0, Y0 + 0.85, 0), new THREE.Vector3(0, 0.95, 0.85), new THREE.Vector3(0, Y0 + 0.85, 0));
+
+        const leads = new THREE.Group();
+        [-0.12, 0.12].forEach((lx) => { const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 1.85, 14), M.tin); wire.position.set(lx, -0.1, 0); leads.add(wire); });
+        regPart(leads, compId, 'leads', new THREE.Vector3(0, Y0, 0), new THREE.Vector3(0, -0.45, 0), new THREE.Vector3(0, Y0 + 0.85, 0));
+
+        m1DynamicUpdater = (t) => {
+          if (!demoWorkActive) return;
+          const heat = 0.5 + 0.5 * Math.sin(t * 2.5);
+          beadMat.emissive.setHSL(0.55 - heat * 0.5, 0.9, 0.45);
+          beadMat.emissiveIntensity = 0.4 + heat * 1.4;
+        };
+      } else if (compId === 'mic') {
+        const housing = new THREE.Group();
+        const hPts = [new THREE.Vector2(0.56, 0), new THREE.Vector2(0.62, 0), new THREE.Vector2(0.62, 0.72), new THREE.Vector2(0.52, 0.72), new THREE.Vector2(0.52, 0.65), new THREE.Vector2(0.56, 0.65)];
+        const hGeo = new THREE.LatheGeometry(hPts, 36); hGeo.rotateX(Math.PI / 2);
+        housing.add(new THREE.Mesh(hGeo, M.alu));
+        const felt = new THREE.Mesh(new THREE.CircleGeometry(0.55, 32), M.feltBlack); felt.position.z = 0.68; housing.add(felt);
+        regPart(housing, compId, 'housing', new THREE.Vector3(0, Y0, 0), new THREE.Vector3(0, 0, 1.25), new THREE.Vector3(0, Y0, 0));
+
+        const diaphragm = new THREE.Group();
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.04, 12, 32), M.brass);
+        const film = new THREE.Mesh(new THREE.CircleGeometry(0.46, 32), new THREE.MeshPhysicalMaterial({ color: 0xfef08a, transparent: true, opacity: 0.82, metalness: 0.6, roughness: 0.15, depthWrite: false, side: THREE.DoubleSide }));
+        diaphragm.add(ring, film);
+        regPart(diaphragm, compId, 'diaphragm', new THREE.Vector3(0, Y0, 0.35), new THREE.Vector3(0, 0, 0.65), new THREE.Vector3(0, Y0, 0), 5);
+
+        const backplate = new THREE.Group();
+        const bp = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.05, 32), M.alu); bp.rotation.x = Math.PI / 2; backplate.add(bp);
+        regPart(backplate, compId, 'backplate', new THREE.Vector3(0, Y0, 0.18), new THREE.Vector3(0, 0, 0.1), new THREE.Vector3(0, Y0, 0));
+
+        const jfet = new THREE.Group();
+        const pcbSide = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.5 });
+        const greenPcb = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.54, 0.08, 32), [pcbSide, pcbSide, new THREE.MeshStandardMaterial({ map: texMicPCB, roughness: 0.5 })]);
+        greenPcb.rotation.x = Math.PI / 2; jfet.add(greenPcb);
+        // Pin dimulai tepat dari permukaan pad (z = -0.04), sejajar sumbu Z, simetris di x = ±0.18, y = 0
+        const PIN_X = 0.18, PIN_LEN = 0.75, PCB_BACK_Z = -0.04;
+        [-PIN_X, PIN_X].forEach((px) => {
+          const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, PIN_LEN, 12), M.tin);
+          pin.rotation.x = Math.PI / 2; pin.position.set(px, 0, PCB_BACK_Z - PIN_LEN / 2); jfet.add(pin);
+          const solder = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 10), M.tin);
+          solder.scale.set(1, 1, 0.55); solder.position.set(px, 0, PCB_BACK_Z - 0.01); jfet.add(solder);
+        });
+        regPart(jfet, compId, 'jfet', new THREE.Vector3(0, Y0, 0.02), new THREE.Vector3(0, 0, -0.75), new THREE.Vector3(0, Y0, 0));
+
+        m1DynamicUpdater = (t) => {
+          if (!demoWorkActive) return;
+          diaphragm.position.z = 0.35 + currentExplode * 0.65 + Math.sin(t * 28) * 0.015;
+        };
+      } else if (compId === 'servo') {
+        const motorDc = new THREE.Group();
+        const mBody = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.82, 24), M.alu); mBody.position.set(-0.26, -0.08, 0);
+        motorDc.add(mBody);
+        regPart(motorDc, compId, 'motor_dc', new THREE.Vector3(0, Y0, 0), new THREE.Vector3(-0.65, -0.25, 0.45), new THREE.Vector3(0, Y0, 0), 0);
+
+        const potPcb = new THREE.Group();
+        const board = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.07, 0.50), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.4 })); board.position.y = -0.52; potPcb.add(board);
+        const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.28, 20), M.brass); pot.position.set(0.30, 0.22, 0); potPcb.add(pot);
+        regPart(potPcb, compId, 'pot_pcb', new THREE.Vector3(0, Y0, 0), new THREE.Vector3(0, -0.75, 0), new THREE.Vector3(0, Y0, 0), 0);
+
+        const gears = new THREE.Group();
+        [[0.30, 0.64, 0.26], [0.02, 0.58, 0.22], [-0.24, 0.52, 0.19], [0.30, 0.80, 0.20]].forEach(([gx, gy, gr]) => {
+          const g = new THREE.Mesh(new THREE.CylinderGeometry(gr, gr, 0.13, 20), M.nylonGear); g.position.set(gx, gy, 0); gears.add(g);
+        });
+        regPart(gears, compId, 'gears', new THREE.Vector3(0, Y0, 0), new THREE.Vector3(0.45, 0.65, 0.55), new THREE.Vector3(0, Y0, 0), 0);
+
+        const casing = new THREE.Group();
+        const mainBox = new THREE.Mesh(new THREE.BoxGeometry(1.22, 1.24, 0.62), [
+          M.servoBlueTrans, M.servoBlueTrans, M.servoBlueTrans, M.servoBlueSolid,
+          new THREE.MeshStandardMaterial({ map: texSG90Label, roughness: 0.22 }), new THREE.MeshStandardMaterial({ map: texSG90Label, roughness: 0.22 })
+        ]);
+        const whiteShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.22, 21), M.nylonGear); whiteShaft.position.set(0.30, 0.82, 0);
+        casing.add(mainBox, whiteShaft);
+        regPart(casing, compId, 'casing', new THREE.Vector3(0, Y0, 0), new THREE.Vector3(0, 0.45, 1.45), new THREE.Vector3(0, Y0, 0), 10);
+
+        const horn = new THREE.Group();
+        const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.12, 20), M.nylonGear);
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.06, 0.20), M.nylonGear); arm.position.set(0.38, 0.04, 0);
+        horn.add(hub, arm);
+        regPart(horn, compId, 'horn', new THREE.Vector3(0.30, Y0 + 0.96, 0), new THREE.Vector3(0, 1.15, 0), new THREE.Vector3(0.30, Y0 + 0.85, 0), 0);
+
+        m1DynamicUpdater = (t) => {
+          if (!demoWorkActive) return;
+          const rot = Math.sin(t * 2.2) * 1.1;
+          whiteShaft.rotation.y = rot; horn.rotation.y = rot;
+        };
+      } else if (compId === 'relay') {
+        const pcbY = Y0 - 0.35;
+        const pcbBase = new THREE.Group();
+        pcbBase.add(new THREE.Mesh(new THREE.BoxGeometry(3.55, 0.14, 1.66), [
+          M.pcbRedEdge, M.pcbRedEdge,
+          new THREE.MeshStandardMaterial({ map: texRelayPCBRedFront, roughness: 0.24 }),
+          new THREE.MeshStandardMaterial({ map: texRelayPCBRedBack, roughness: 0.24 }),
+          M.pcbRedEdge, M.pcbRedEdge
+        ]));
+        regPart(pcbBase, compId, 'pcb_base', new THREE.Vector3(0, pcbY, 0), new THREE.Vector3(0, 0, 0), null);
+
+        const terminalsGrp = new THREE.Group();
+        const termLeft = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.58, 1.28), M.relayBlue); termLeft.position.set(-1.32, 0.35, 0);
+        const termRight = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.58, 1.28), M.relayBlue); termRight.position.set(1.32, 0.35, 0);
+        terminalsGrp.add(termLeft, termRight);
+        regPart(terminalsGrp, compId, 'terminals', new THREE.Vector3(0, pcbY, 0), new THREE.Vector3(0, 0.85, 0.45), new THREE.Vector3(0, pcbY + 0.07, 0));
+
+        const smdGrp = new THREE.Group();
+        const pwrLedMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 1.8 });
+        const led1 = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.08), pwrLedMat); led1.position.set(0.88, 0.11, -0.62);
+        const trigLedMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 1.6 });
+        const led2 = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.08), trigLedMat); led2.position.set(0.88, 0.11, 0.16);
+        smdGrp.add(led1, led2);
+        regPart(smdGrp, compId, 'smd_control', new THREE.Vector3(0, pcbY, 0), new THREE.Vector3(0.45, 1.35, -0.35), new THREE.Vector3(0.65, pcbY + 0.07, -0.20));
+
+        const optoJumperGrp = new THREE.Group();
+        const opto = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 0.28), M.blackPlastic); opto.position.set(0.56, 0.14, 0.34);
+        const jumperCap = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.30, 0.21), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35 })); jumperCap.position.set(0.865, 0.32, 0.64);
+        optoJumperGrp.add(opto, jumperCap);
+        regPart(optoJumperGrp, compId, 'optocoupler', new THREE.Vector3(0, pcbY, 0), new THREE.Vector3(0.55, 1.95, 0.65), new THREE.Vector3(0.72, pcbY + 0.07, 0.50));
+
+        const coil = new THREE.Group();
+        const winding = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.85, 28), M.copper); winding.rotation.z = Math.PI / 2;
+        const core = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.98, 20), M.alu); core.rotation.z = Math.PI / 2;
+        coil.add(winding, core);
+        regPart(coil, compId, 'coil', new THREE.Vector3(-0.32, Y0 + 0.15, -0.06), new THREE.Vector3(-0.35, 0.85, -0.35), new THREE.Vector3(-0.32, pcbY + 0.07, -0.06));
+
+        const armature = new THREE.Group();
+        const lever = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.06, 0.36), M.brass);
+        armature.add(lever);
+        regPart(armature, compId, 'armature', new THREE.Vector3(-0.42, Y0 + 0.55, -0.06), new THREE.Vector3(-0.35, 1.55, 0.30), new THREE.Vector3(-0.32, pcbY + 0.07, -0.06));
+
+        const cover = new THREE.Group();
+        cover.add(new THREE.Mesh(new THREE.BoxGeometry(1.48, 1.12, 1.22), [M.relayBlue, M.relayBlue, new THREE.MeshStandardMaterial({ map: texRelayTop, roughness: 0.3 }), M.relayBlue, M.relayBlue, M.relayBlue]));
+        regPart(cover, compId, 'relay_cover', new THREE.Vector3(-0.32, Y0 + 0.28, -0.06), new THREE.Vector3(-0.35, 2.75, -0.06), new THREE.Vector3(-0.32, pcbY + 0.07, -0.06));
+
+        m1DynamicUpdater = (t) => {
+          if (!demoWorkActive) return;
+          const active = Math.sin(t * 3) > 0;
+          trigLedMat.emissiveIntensity = active ? 2.4 : 0.1;
+          armature.rotation.z = active ? 0.14 : -0.06;
+        };
+      } else if (compId === 'buzzer') {
+        const oscPcb = new THREE.Group();
+        const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.08, 32), [new THREE.MeshStandardMaterial({ color: 0x15803d }), new THREE.MeshStandardMaterial({ color: 0x15803d }), new THREE.MeshStandardMaterial({ map: texBuzzerBottomPCB })]);
+        oscPcb.add(disc);
+        regPart(oscPcb, compId, 'osc_pcb', new THREE.Vector3(0, Y0 - 0.22, 0), new THREE.Vector3(0, -0.45, 0), new THREE.Vector3(0, Y0, 0));
+
+        const piezoPlate = new THREE.Group();
+        piezoPlate.add(new THREE.Mesh(new THREE.CylinderGeometry(0.60, 0.60, 0.03, 36), M.brass));
+        regPart(piezoPlate, compId, 'piezo_plate', new THREE.Vector3(0, Y0 + 0.15, 0), new THREE.Vector3(0, 0.45, 0), new THREE.Vector3(0, Y0, 0));
+
+        const housing = new THREE.Group();
+        const tubePts = [new THREE.Vector2(0.58, 0), new THREE.Vector2(0.68, 0), new THREE.Vector2(0.68, 0.85), new THREE.Vector2(0.18, 0.85), new THREE.Vector2(0.18, 0.78), new THREE.Vector2(0.58, 0.78)];
+        housing.add(new THREE.Mesh(new THREE.LatheGeometry(tubePts, 36), M.blackPlastic));
+        const sealDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.67, 0.67, 0.015, 36), [M.nylonGear, new THREE.MeshStandardMaterial({ map: texBuzzerSeal }), M.nylonGear]);
+        sealDisc.position.y = 0.86;
+        sealDisc.rotation.y = Math.PI;
+        housing.add(sealDisc);
+        regPart(housing, compId, 'housing', new THREE.Vector3(0, Y0 - 0.15, 0), new THREE.Vector3(0, 1.35, 0), new THREE.Vector3(0, Y0, 0));
+
+        const soundWave = new THREE.Mesh(new THREE.RingGeometry(0.16, 0.22, 28), new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide, transparent: true, opacity: 0.7 }));
+        soundWave.rotation.x = -Math.PI / 2;
+        mode1Root.add(soundWave);
+        m1DynamicUpdater = (t) => {
+          soundWave.visible = demoWorkActive;
+          const p = (t * 1.4) % 1;
+          soundWave.position.set(0, housing.position.y + 0.92 + p * 1.1, 0);
+          soundWave.scale.setScalar(1 + p * 2.2);
+          soundWave.material.opacity = Math.sin(p * Math.PI) * 0.75;
+        };
+      }
+
+      buildFlow(compId);
+      updateMode1SidebarUI();
+    }
+
+    // =========================================================================
+    // 6. MODE SWITCHING, SIDEBAR UI, CALLOUT & TTS
+    // =========================================================================
+    let selectedCat = 'sensor';
+
+    function renderCategoryComponents() {
+      const list = document.getElementById('component-selector-list');
+      list.innerHTML = '';
+      Object.values(CATALOG)
+        .filter((item) => item.category === selectedCat)
+        .forEach((item) => {
+          const isSelected = item.id === activeM1CompId;
+          const btn = document.createElement('button');
+          btn.className = isSelected
+            ? 'w-full text-left px-3 py-2 rounded-xl bg-sky-500/25 border border-sky-400/60 text-xs font-bold text-white flex items-center justify-between transition'
+            : 'w-full text-left px-3 py-2 rounded-xl bg-slate-800/65 hover:bg-slate-800 border border-slate-700/60 text-xs font-medium text-slate-300 flex items-center justify-between transition';
+          btn.innerHTML = `<span>${item.name}</span><span class="text-[10px] font-mono ${isSelected ? 'text-sky-300' : 'text-slate-500'}">Bedah ➔</span>`;
+          btn.addEventListener('click', () => {
+            stopTour(false);
+            hideComponentCallout();
+            setExplodeTarget(0, true);
+            buildMode1Component(item.id);
+            flyCameraTo(item.camPos, item.camTarget, 0.85);
+            renderCategoryComponents();
+          });
+          list.appendChild(btn);
+        });
+    }
+
+    function updateMode1SidebarUI() {
+      const item = CATALOG[activeM1CompId];
+      document.getElementById('m1-active-badge').textContent = item.catLabel;
+      document.getElementById('m1-active-title').textContent = item.name;
+      document.getElementById('m1-active-desc').textContent = item.shortDesc;
+
+      const chipsEl = document.getElementById('m1-parts-chips');
+      chipsEl.innerHTML = '';
+      Object.entries(item.parts).forEach(([partKey, pInfo]) => {
+        const chip = document.createElement('button');
+        chip.className = 'text-[10.5px] px-2.5 py-1 rounded-lg bg-slate-800/85 hover:bg-sky-500/25 border border-slate-700 hover:border-sky-400/50 text-slate-200 transition';
+        chip.textContent = pInfo.title.split('(')[0].trim();
+        chip.addEventListener('click', () => {
+          showComponentCallout(activeM1CompId, partKey, m1PartGroups[partKey], true);
+        });
+        chipsEl.appendChild(chip);
+      });
+    }
+
+    let ttsEnabled = true;
+    let isSpeaking = false;
+    let speechSource = null;
+
+    function speakNarration(text, source = 'component') {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utt = new SpeechSynthesisUtterance(text);
+      utt.lang = 'id-ID';
+      const voices = window.speechSynthesis.getVoices();
+      const idVoice = voices.find((v) => v.lang.toLowerCase().startsWith('id'));
+      if (idVoice) utt.voice = idVoice;
+      utt.rate = 1.02;
+      utt.onstart = () => { isSpeaking = true; speechSource = source; updateEqUI(); };
+      utt.onend = () => { isSpeaking = false; speechSource = null; updateEqUI(); };
+      utt.onerror = () => { isSpeaking = false; speechSource = null; updateEqUI(); };
+      window.speechSynthesis.speak(utt);
+    }
+
+    function stopNarration() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      isSpeaking = false; speechSource = null; updateEqUI();
+    }
+
+    function updateEqUI() {
+      document.getElementById('comp-eq').classList.toggle('eq-active', isSpeaking && speechSource === 'component');
+      document.getElementById('label-comp-speak').textContent = (isSpeaking && speechSource === 'component') ? 'Hentikan Suara' : 'Dengarkan Suara';
+      document.getElementById('tour-eq').classList.toggle('eq-active', isSpeaking && speechSource === 'tour');
+    }
+
+    let activeCalloutGroup = null;
+    let highlightedMeshes = [];
+
+    function clearHighlight() {
+      highlightedMeshes.forEach((m) => {
+        const mats = Array.isArray(m.material) ? m.material : [m.material];
+        mats.forEach((mat) => { if (mat && mat.emissive) { mat.emissive.setHex(0x000000); mat.emissiveIntensity = 0; } });
+      });
+      highlightedMeshes = [];
+    }
+
+    function showComponentCallout(compId, partKey, group, autoSpeak = true) {
+      const comp = CATALOG[compId];
+      if (!comp || !comp.parts[partKey]) return;
+      const info = comp.parts[partKey];
+
+      clearHighlight();
+      activeCalloutGroup = group;
+
+      if (group) {
+        group.traverse((c) => {
+          if (c.isMesh) {
+            if (!c.userData._cloned) {
+              c.material = Array.isArray(c.material) ? c.material.map((m) => m.clone()) : c.material.clone();
+              c.userData._cloned = true;
+            }
+            const mats = Array.isArray(c.material) ? c.material : [c.material];
+            mats.forEach((mat) => { if (mat && mat.emissive) { mat.emissive.setHex(0x0284c7); mat.emissiveIntensity = 0.45; } });
+            highlightedMeshes.push(c);
+          }
+        });
+      }
+
+      document.getElementById('comp-category').textContent = info.category;
+      document.getElementById('comp-spec').textContent = info.spec;
+      document.getElementById('comp-title').textContent = info.title;
+      document.getElementById('comp-desc').textContent = info.desc;
+
+      const card = document.getElementById('component-card');
+      card.style.opacity = '1';
+      card.style.pointerEvents = 'auto';
+      document.getElementById('callout-svg').classList.remove('hidden');
+
+      if (autoSpeak && ttsEnabled) speakNarration(`${info.title}. ${info.desc}`, 'component');
+    }
+
+    function hideComponentCallout() {
+      activeCalloutGroup = null;
+      clearHighlight();
+      if (speechSource === 'component') stopNarration();
+      const card = document.getElementById('component-card');
+      card.style.opacity = '0';
+      card.style.pointerEvents = 'none';
+      document.getElementById('callout-svg').classList.add('hidden');
+    }
+
+    const _box = new THREE.Box3();
+    const _center = new THREE.Vector3();
+    const _proj = new THREE.Vector3();
+
+    function updateSpatialCallout() {
+      if (!activeCalloutGroup) return;
+      _box.setFromObject(activeCalloutGroup);
+      if (_box.isEmpty()) return;
+      _box.getCenter(_center);
+      _proj.copy(_center).project(camera);
+
+      const card = document.getElementById('component-card');
+      const svg = document.getElementById('callout-svg');
+      if (_proj.z > 1) { card.style.opacity = '0'; svg.classList.add('hidden'); return; }
+
+      card.style.opacity = '1';
+      svg.classList.remove('hidden');
+
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const ax = (_proj.x * 0.5 + 0.5) * vw;
+      const ay = (-_proj.y * 0.5 + 0.5) * vh;
+      const cw = card.offsetWidth || 295, ch = card.offsetHeight || 170;
+
+      const minX = 12, maxX = vw >= 640 ? Math.max(minX + cw, vw - 415) : vw - 12;
+      const minY = 72, maxY = vw < 640 ? Math.max(minY + ch, vh - 110) : vh - 16;
+
+      const cx = THREE.MathUtils.clamp(ax > (minX + maxX) * 0.5 ? ax - cw - 40 : ax + 40, minX, Math.max(minX, maxX - cw));
+      const cy = THREE.MathUtils.clamp(ay - ch * 0.4, minY, Math.max(minY, maxY - ch));
+
+      card.style.left = `${Math.round(cx)}px`;
+      card.style.top = `${Math.round(cy)}px`;
+
+      const ex = THREE.MathUtils.clamp(ax, cx, cx + cw);
+      const ey = THREE.MathUtils.clamp(ay, cy, cy + ch);
+
+      document.getElementById('callout-line').setAttribute('x1', ax.toFixed(1));
+      document.getElementById('callout-line').setAttribute('y1', ay.toFixed(1));
+      document.getElementById('callout-line').setAttribute('x2', ex.toFixed(1));
+      document.getElementById('callout-line').setAttribute('y2', ey.toFixed(1));
+      document.getElementById('callout-dot-outer').setAttribute('cx', ax.toFixed(1));
+      document.getElementById('callout-dot-outer').setAttribute('cy', ay.toFixed(1));
+      document.getElementById('callout-dot-inner').setAttribute('cx', ax.toFixed(1));
+      document.getElementById('callout-dot-inner').setAttribute('cy', ay.toFixed(1));
+    }
+
+    // =========================================================================
+    // 7. CINEMATIC TOUR FOR ACTIVE COMPONENT IN MODE 1
+    // =========================================================================
+    let tourActive = false;
+    let tourPaused = false;
+    let tourSteps = [];
+    let tourIdx = 0;
+    let tourElapsed = 0;
+
+    function startTour() {
+      const comp = CATALOG[activeM1CompId];
+      const partEntries = Object.entries(comp.parts);
+      tourSteps = [
+        { title: `1. Tampilan Utuh ${comp.name}`, narration: comp.shortDesc, camPos: comp.camPos.clone(), target: comp.camTarget.clone(), explode: 0, partKey: null },
+        { title: `2. Pembongkaran Struktur Internal (Exploded View)`, narration: `Saat komponen ${comp.name} dibedah, seluruh lapisan pelindung luar terangkat sehingga struktur internal di dalamnya dapat diamati dengan jelas.`, camPos: comp.camPos.clone().add(new THREE.Vector3(0.7, 0.4, 0.7)), target: comp.camTarget.clone(), explode: 1.0, partKey: partEntries[1] ? partEntries[1][0] : partEntries[0][0] },
+        { title: `3. Inspeksi Inti Aktif: ${partEntries[1] ? partEntries[1][1].title : partEntries[0][1].title}`, narration: partEntries[1] ? partEntries[1][1].desc : partEntries[0][1].desc, camPos: comp.camPos.clone().multiplyScalar(0.85), target: comp.camTarget.clone(), explode: 0.9, partKey: partEntries[1] ? partEntries[1][0] : partEntries[0][0] },
+        { title: `4. Perakitan Kembali ${comp.name}`, narration: `Seluruh bagian kembali dirakit presisi. Klik bagian mana saja pada model 3D untuk mendengarkan penjelasan teknisnya.`, camPos: comp.camPos.clone(), target: comp.camTarget.clone(), explode: 0, partKey: null }
+      ];
+
+      tourActive = true;
+      tourPaused = false;
+      controls.autoRotate = false;
+      document.getElementById('btn-autorotate').textContent = 'Auto-Rotate: Off';
+      document.getElementById('tour-overlay').classList.remove('hidden');
+      goToTourStep(0);
+    }
+
+    function goToTourStep(idx) {
+      tourIdx = (idx + tourSteps.length) % tourSteps.length;
+      tourElapsed = 0;
+      const st = tourSteps[tourIdx];
+      document.getElementById('tour-step-badge').textContent = `Cinematic Tour • ${tourIdx + 1} / ${tourSteps.length}`;
+      document.getElementById('tour-title').textContent = st.title;
+      document.getElementById('tour-narration').textContent = st.narration;
+      setExplodeTarget(st.explode, true);
+      flyCameraTo(st.camPos, st.target, 1.2);
+      if (st.partKey) showComponentCallout(activeM1CompId, st.partKey, m1PartGroups[st.partKey], false);
+      else hideComponentCallout();
+      if (ttsEnabled) speakNarration(st.narration, 'tour');
+    }
+
+    function stopTour(notify = true) {
+      if (!tourActive) return;
+      tourActive = false;
+      tourPaused = false;
+      if (speechSource === 'tour') stopNarration();
+      document.getElementById('tour-overlay').classList.add('hidden');
+      if (notify) showToast('Cinematic Tour dihentikan');
+    }
+
+    // =========================================================================
+    // 8. POINTER RAYCASTING
+    // =========================================================================
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+    let downPos = { x: 0, y: 0 };
+
+    function setNDC(e) {
+      const r = renderer.domElement.getBoundingClientRect();
+      pointerNDC.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+      pointerNDC.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+    }
+
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      setNDC(e);
+      raycaster.setFromCamera(pointerNDC, camera);
+
+      {
+        const hits = raycaster.intersectObjects(m1InteractiveMeshes, false);
+        renderer.domElement.style.cursor = hits.length > 0 ? 'pointer' : 'default';
+      }
+    });
+
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      downPos = { x: e.clientX, y: e.clientY };
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 6) return;
+      setNDC(e);
+      raycaster.setFromCamera(pointerNDC, camera);
+
+      {
+        const hits = raycaster.intersectObjects(m1InteractiveMeshes, false);
+        if (hits.length > 0) {
+          const { compId, partKey, partGroup } = hits[0].object.userData;
+          showComponentCallout(compId, partKey, partGroup, true);
+        } else {
+          hideComponentCallout();
+        }
+      }
+    });
+
+    // =========================================================================
+    // 9. UI EVENT BINDINGS & ANIMATION LOOP
+    // =========================================================================
+    let cameraAnim = null;
+    let flipAnim = null, viewIsBack = false;
+    function flyCameraTo(endPos, endTarget, dur = 0.9) {
+      cameraAnim = { startPos: camera.position.clone(), endPos: endPos.clone(), startTarget: controls.target.clone(), endTarget: endTarget.clone(), p: 0, dur };
+    }
+
+    function setExplodeTarget(val01, sync = true) {
+      targetExplode = THREE.MathUtils.clamp(val01, 0, 1);
+      if (sync) {
+        const pct = Math.round(targetExplode * 100);
+        document.getElementById('slider-explode').value = pct;
+        document.getElementById('explode-percent').textContent = `${pct}%`;
+        document.getElementById('btn-toggle-explode').textContent = targetExplode > 0.5 ? 'Rakit Kembali (0%)' : 'Pecahkan (100%)';
+      }
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'rounded-xl bg-slate-900/92 backdrop-blur-xl border border-sky-400/40 px-3.5 py-2 text-xs font-medium text-slate-100 shadow-xl transition-all duration-300';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2200);
+    }
+
+
+    document.getElementById('btn-toggle-tts').addEventListener('click', () => {
+      ttsEnabled = !ttsEnabled;
+      document.getElementById('icon-tts-on').classList.toggle('hidden', !ttsEnabled);
+      document.getElementById('icon-tts-off').classList.toggle('hidden', ttsEnabled);
+      document.getElementById('label-tts-global').textContent = ttsEnabled ? 'Suara: Aktif' : 'Suara: Nonaktif';
+      if (!ttsEnabled) stopNarration();
+      showToast(ttsEnabled ? 'Suara penjelasan diaktifkan' : 'Suara penjelasan dimatikan');
+    });
+
+    document.getElementById('btn-screenshot').addEventListener('click', () => {
+      const flash = document.getElementById('shutter-flash');
+      flash.classList.remove('animate-flash'); void flash.offsetWidth; flash.classList.add('animate-flash');
+      renderer.render(scene, camera);
+      const a = document.createElement('a');
+      a.download = `Elektronika-3D-${Date.now()}.png`;
+      a.href = renderer.domElement.toDataURL('image/png');
+      a.click();
+      showToast('Screenshot PNG berhasil disimpan');
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      stopTour(false);
+      hideComponentCallout();
+      {
+        setExplodeTarget(0, true);
+        const info = CATALOG[activeM1CompId];
+        flyCameraTo(info.camPos, info.camTarget, 0.85);
+      }
+      showToast('Tampilan di-reset');
+    });
+
+    document.getElementById('btn-close-comp').addEventListener('click', (e) => { e.stopPropagation(); hideComponentCallout(); });
+    document.getElementById('btn-comp-speak').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isSpeaking && speechSource === 'component') { stopNarration(); return; }
+      const title = document.getElementById('comp-title').textContent;
+      const desc = document.getElementById('comp-desc').textContent;
+      speakNarration(`${title}. ${desc}`, 'component');
+    });
+
+    document.querySelectorAll('.cat-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedCat = btn.dataset.cat;
+        document.querySelectorAll('.cat-btn').forEach((b) => {
+          const act = b.dataset.cat === selectedCat;
+          b.className = act
+            ? 'cat-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-sky-500/25 text-sky-300 border border-sky-500/40 transition'
+            : 'cat-btn py-1.5 px-2 rounded-lg text-[11px] font-medium text-slate-400 hover:text-slate-200 transition';
+        });
+        const firstInCat = Object.values(CATALOG).find((c) => c.category === selectedCat);
+        if (firstInCat) {
+          stopTour(false);
+          hideComponentCallout();
+          setExplodeTarget(0, true);
+          buildMode1Component(firstInCat.id);
+          flyCameraTo(firstInCat.camPos, firstInCat.camTarget, 0.85);
+        }
+        renderCategoryComponents();
+      });
+    });
+
+    document.getElementById('slider-explode').addEventListener('input', (e) => {
+      stopTour(false);
+      setExplodeTarget(Number(e.target.value) / 100, true);
+    });
+
+    document.getElementById('btn-flip-view').addEventListener('click', (e) => {
+      stopTour(false); cameraAnim = null;
+      viewIsBack = !viewIsBack;
+      flipAnim = { p: 0, done: 0, to: Math.PI };
+      e.currentTarget.textContent = viewIsBack ? '🔄 Putar ke Sisi Depan' : '🔄 Putar ke Sisi Belakang';
+    });
+
+    document.getElementById('btn-toggle-explode').addEventListener('click', () => {
+      stopTour(false);
+      setExplodeTarget(targetExplode > 0.5 ? 0 : 1, true);
+    });
+
+    document.getElementById('btn-demo-work').addEventListener('click', (e) => {
+      demoWorkActive = !demoWorkActive;
+      e.target.textContent = demoWorkActive ? 'Uji Kerja: On' : 'Uji Kerja: Off';
+    });
+
+    document.getElementById('btn-autorotate').addEventListener('click', (e) => {
+      stopTour(false);
+      controls.autoRotate = !controls.autoRotate;
+      controls.autoRotateSpeed = 1.6;
+      e.target.textContent = controls.autoRotate ? 'Auto-Rotate: On' : 'Auto-Rotate: Off';
+    });
+
+    document.getElementById('btn-start-tour').addEventListener('click', startTour);
+    document.getElementById('btn-tour-prev').addEventListener('click', () => goToTourStep(tourIdx - 1));
+    document.getElementById('btn-tour-next').addEventListener('click', () => goToTourStep(tourIdx + 1));
+    document.getElementById('btn-tour-exit').addEventListener('click', () => stopTour(true));
+    document.getElementById('btn-tour-playpause').addEventListener('click', () => {
+      tourPaused = !tourPaused;
+      document.getElementById('tour-playpause-icon').textContent = tourPaused ? '▶' : '❚❚';
+      document.getElementById('tour-playpause-label').textContent = tourPaused ? 'Lanjut' : 'Jeda';
+      if (tourPaused) stopNarration();
+    });
+    document.getElementById('btn-tour-speak').addEventListener('click', () => {
+      if (isSpeaking && speechSource === 'tour') stopNarration();
+      else speakNarration(tourSteps[tourIdx].narration, 'tour');
+    });
+
+
+    document.getElementById('btn-toggle-panel').addEventListener('click', () => {
+      const body = document.getElementById('panel-body');
+      const chev = document.getElementById('icon-panel-chevron');
+      chev.classList.toggle('rotate-180', body.classList.toggle('hidden'));
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // =========================================================================
+    // 10. MAIN RENDER LOOP
+    // =========================================================================
+    const clock = new THREE.Clock();
+    let lastBeepTime = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+
+      if (cameraAnim) {
+        cameraAnim.p += dt / cameraAnim.dur;
+        const k = Math.min(1, cameraAnim.p);
+        const ease = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        camera.position.lerpVectors(cameraAnim.startPos, cameraAnim.endPos, ease);
+        controls.target.lerpVectors(cameraAnim.startTarget, cameraAnim.endTarget, ease);
+        if (k >= 1) cameraAnim = null;
+      }
+
+      if (flipAnim) {
+        // Putar kamera mengelilingi komponen (orbit 180°) agar sisi depan/belakang terlihat
+        flipAnim.p = Math.min(1, flipAnim.p + dt / 1.2);
+        const k = flipAnim.p, e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        const ang = flipAnim.to * e - flipAnim.done;
+        flipAnim.done += ang;
+        const off = camera.position.clone().sub(controls.target);
+        off.applyAxisAngle(new THREE.Vector3(0, 1, 0), ang);
+        camera.position.copy(controls.target).add(off);
+        if (k >= 1) flipAnim = null;
+      }
+
+      {
+        currentExplode = THREE.MathUtils.lerp(currentExplode, targetExplode, Math.min(1, dt * 4));
+        const nParts = explodableList.length, SPREAD = 0.4;
+        const opening = targetExplode >= currentExplode;
+        explodableList.forEach((item, idx) => {
+          // Bagian terbuka berurutan dari luar ke dalam, dan menutup dalam urutan terbalik
+          const rank = nParts > 1 ? idx / (nParts - 1) : 0;
+          const delay = (opening ? 1 - rank : rank) * SPREAD;
+          const pr = THREE.MathUtils.clamp((currentExplode - delay) / (1 - SPREAD), 0, 1);
+          const eased = pr * pr * (3 - 2 * pr);
+          item.group.position.copy(item.basePos).addScaledVector(item.explodeOffset, eased);
+          if (item.line && item.anchorPos) {
+            item.line.geometry.setFromPoints([item.anchorPos, item.group.position]);
+            item.line.computeLineDistances();
+            item.line.material.opacity = eased > 0.02 ? Math.min(0.75, eased * 0.9) : 0;
+          }
+        });
+        updateFlow(t);
+        if (m1DynamicUpdater) m1DynamicUpdater(t);
+
+        if (tourActive && !tourPaused) {
+          tourElapsed += dt;
+          document.getElementById('tour-progress').style.width = `${Math.min(100, (tourElapsed / 7.5) * 100)}%`;
+          if (tourElapsed >= 7.5) {
+            if (tourIdx < tourSteps.length - 1) goToTourStep(tourIdx + 1);
+            else stopTour(false);
+          }
+        }
+        updateSpatialCallout();
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    buildMode1Component('hcsr04');
+    renderCategoryComponents();
+    animate();
+  </script>
+</body>
+</html>
